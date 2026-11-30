@@ -18,6 +18,18 @@ Put stable validation and business rules in schemas and code. Prompt instruction
 
 Define how the caller can distinguish success, refusal, invalid structured output, provider unavailability, and timeout. Do not silently coerce an absent field into a plausible answer or invent a workflow state to smooth over a partial result.
 
+## Model output contracts and calls
+
+These rules come from a production project that ran several model roles through one OpenAI-compatible endpoint:
+
+- Ask for structured output in the endpoint's JSON-schema mode, with the role's output contract as the schema. Field semantics live in the contract, never restated in a prompt; a schema mismatch is a classified failure, never plain text accepted as an answer.
+- Write the contract for the model that reads it: a docstring, a description on every field that also states the cross-field rules its validators enforce, at least one complete example answer that validates, and constraints (`Literal`, patterns, lengths, item counts) for exactly what the contract or specification requires, never invented limits.
+- Give every agent the same shape: its settings (model, limits, retry policy) in one config file whose values can come from the environment, with secrets only from the environment; its system and user prompts as files, with the request passed as data through a single variable; and one shared model-call path that all agents use. Keep source text as data, separate from instructions.
+- Hash the prompt (all message roles, their order, template content and the output schema) and record the hash with each call for audit.
+- Retry only error categories a second attempt can fix, such as rate limits and timeouts. Framework defaults may also retry rejected requests; override them. Bound every agent run with a call, token and wall-time budget.
+- Agent output is a candidate or a recommendation. It becomes durable or authoritative data only through a validated write boundary. Never let an agent silently merge, discard or pick a winner between conflicting facts; keep them distinct and let the caller decide.
+- An agent acts under its own service identity and role. It never inherits authority from its end user, a queue job or model output.
+
 ## Keep ownership explicit
 
 - Put HTTP request/response behavior in `app/api/` and `app/schemas/`; use services for reusable business decisions. Add agent implementation under `app/agents/` only when a concrete consumer exists.
