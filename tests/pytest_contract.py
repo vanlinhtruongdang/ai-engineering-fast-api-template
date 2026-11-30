@@ -37,6 +37,7 @@ def resolved_taxonomy_marker(marker_names: Collection[str], path: PurePath) -> s
     return inferred_taxonomy_marker(path)
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Ensure every collected test belongs to one primary taxonomy lane."""
 
