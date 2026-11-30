@@ -14,17 +14,16 @@ export INSTALL_TEST_ROOT="$TEST_DIR/project"
 cd "$TEST_DIR/caller"
 
 expected="$(jq 'length' "$ROOT_DIR/skills-catalog.json")"
-export INSTALL_TEST_FAIL_BUN=1
+export INSTALL_TEST_FAIL_SKILL=fastapi-templates
 status=0
 bash "$TEST_DIR/project/scripts/install-skills.sh" > "$TEST_DIR/output" 2>&1 || status=$?
 [[ "$status" == 1 ]]
 [[ "$(wc -l < "$TEST_DIR/project/calls.tsv")" == "$expected" ]]
-rg -q 'Failed skill: bun' "$TEST_DIR/output"
-rg -q $'^bun\thttps://bun.sh/docs$' "$TEST_DIR/project/calls.tsv"
+rg -q 'Failed skill: fastapi-templates' "$TEST_DIR/output"
 rg -q $'fastapi-templates\twshobson/agents' "$TEST_DIR/project/calls.tsv"
 cmp "$ROOT_DIR/skills-catalog.json" "$TEST_DIR/project/skills-catalog.json"
 
-export INSTALL_TEST_FAIL_BUN=0
+unset INSTALL_TEST_FAIL_SKILL
 bash "$TEST_DIR/project/scripts/install-skills.sh" > "$TEST_DIR/output" 2>&1
 [[ "$(wc -l < "$TEST_DIR/project/calls.tsv")" == "$((expected * 2))" ]]
 rg -q "Installed: $expected; failed: 0" "$TEST_DIR/output"

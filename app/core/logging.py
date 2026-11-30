@@ -8,20 +8,25 @@ import colorlog
 from app.core.config import get_logging_settings
 
 _LOGGING_CONFIGURED = False
+_STANDARD = {*vars(logging.makeLogRecord({})), "message", "asctime", "color_message"}
+# At DEBUG these log request and response bodies, which can hold prompts, source text or credentials.
+_QUIET = ("watchfiles", "httpx", "httpcore", "urllib3")
 
 
 class JsonFormatter(logging.Formatter):
-    """Render standard log records as single-line JSON without external dependencies."""
+    """Render log records as single-line JSON without external dependencies, with `extra` fields and tracebacks."""
 
     def format(self, record: logging.LogRecord) -> str:
-        return json.dumps(
-            {
-                "timestamp": self.formatTime(record, "%Y-%m-%dT%H:%M:%S%z"),
-                "level": record.levelname,
-                "logger": record.name,
-                "message": record.getMessage(),
-            }
-        )
+        entry = {
+            "timestamp": self.formatTime(record, "%Y-%m-%dT%H:%M:%S%z"),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        entry |= {key: value for key, value in vars(record).items() if key not in _STANDARD}
+        if record.exc_info:
+            entry["exception"] = self.formatException(record.exc_info)
+        return json.dumps(entry, default=str)
 
 
 def configure_logging() -> None:
@@ -37,8 +42,8 @@ def configure_logging() -> None:
     root = logging.getLogger()
     root.setLevel(settings.level.upper())
     root.handlers.clear()
-    logging.getLogger("watchfiles").setLevel(logging.WARNING)
-    logging.getLogger("watchfiles.main").setLevel(logging.WARNING)
+    for name in _QUIET:
+        logging.getLogger(name).setLevel(logging.WARNING)
 
     console_formatter: logging.Formatter = colorlog.ColoredFormatter(
         "%(log_color)s%(levelname)s%(reset)s | %(asctime)s | %(name)s | %(message)s",

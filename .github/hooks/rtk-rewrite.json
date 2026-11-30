@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "matcher": "bash|powershell",
+        "bash": "if command -v rtk >/dev/null 2>&1; then exec rtk hook copilot; else printf '%s\\n' 'RTK not found; continuing without output compression.' >&2; fi",
+        "powershell": "if (Get-Command rtk -ErrorAction SilentlyContinue) { & rtk hook copilot; exit $LASTEXITCODE } else { [Console]::Error.WriteLine('RTK not found; continuing without output compression.'); exit 0 }",
+        "cwd": ".",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

@@ -50,7 +50,8 @@ metadata when Simple Icons provides it.
 Original upstream license texts are retained in `licenses/`. Source SVGs are
 unmodified, including the original fills and gradients of Fluent color icons.
 
-Create project-specific diagrams under `docs/diagrams/`; agent behavior and
+Create project-specific diagram sets under `docs/diagrams/<topic>/`, with
+rendered images in each topic's `previews/` directory. Agent behavior and
 diagram rules are defined in
 [`.agents/diagram-guidelines.md`](../../.agents/diagram-guidelines.md).
 
