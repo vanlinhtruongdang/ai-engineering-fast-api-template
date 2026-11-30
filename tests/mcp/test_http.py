@@ -1,6 +1,6 @@
 import json
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import httpx2
@@ -158,7 +158,7 @@ async def test_factories_own_independent_lifecycles(monkeypatch: pytest.MonkeyPa
     original_run = first.state.mcp_server.session_manager.run
 
     @asynccontextmanager
-    async def tracked_run() -> AsyncIterator[None]:
+    async def tracked_run() -> AsyncGenerator[None]:
         async with original_run():
             events.append("started")
             try:
@@ -177,7 +177,7 @@ async def test_mcp_startup_failure_propagates(monkeypatch: pytest.MonkeyPatch) -
     app = create_app()
 
     @asynccontextmanager
-    async def failing_run() -> AsyncIterator[None]:
+    async def failing_run() -> AsyncGenerator[None]:
         raise RuntimeError("MCP startup failed")
         yield
 
