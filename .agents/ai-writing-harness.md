@@ -17,6 +17,15 @@ observational field guide, not a detector and not a policy. A single stylistic
 trait is never proof of AI use. In this repository, a trait is a prompt to
 check the work's meaning, evidence, and fit for purpose.
 
+## Documentation maintenance rules
+
+- Write versioned documentation under `docs/` in English unless the project decides otherwise. Source titles, quotations and evidence locators keep their source language. Replies to the user follow the user's language.
+- Keep captured source evidence, design decisions and implemented behavior distinct; do not describe a design as shipped or an observation as a decision.
+- Edit a fact in its owning document. Indexes, summaries and diagram guides restate it and link to it; do not maintain a second definition there.
+- Keep requirement and case IDs stable. Never renumber, reuse or delete an ID that code, tests or other documents cite; mark a withdrawn requirement as withdrawn.
+- Keep status lines exact. "Agreed at the logical level", "design complete" and "verification cases defined; runtime conformance not established" mean different things. Do not upgrade a status without an approved decision.
+- After a change, search every restatement of the changed fact, such as counts, version labels, status lines and IDs, and update all of them in the same change.
+
 ## Scope and precedence
 
 - This guide applies to natural-language and structured output authored or

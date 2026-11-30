@@ -27,7 +27,7 @@ scripts/verify.sh
 | MCP | Official SDK v2, opt-in Streamable HTTP at `/mcp/` with bearer/Host/Origin protection, independent stdio, shared health and metadata services |
 | Operations | Root liveness and readiness endpoints, request ID middleware, CORS configuration |
 | Configuration | Pydantic Settings loaded from `ENV_FILE` or `.env.dev`, with environment variable overrides |
-| Logging | Console and rotating file handlers; JSON format can be enabled through settings |
+| Logging | Console and rotating file handlers shared with Uvicorn; JSON format (with `extra` fields and tracebacks) can be enabled through settings |
 | Delivery | Locked Python dependencies, Dockerfile, development/staging/production Compose files, CI quality and image build jobs |
 | Quality | Ruff, Ty, pytest lanes, branch coverage report command, GitNexus guidance for code changes |
 
@@ -96,7 +96,7 @@ team-controlled internal clients; external-client OAuth is a separate integratio
 
 [`app/core/config.py`](app/core/config.py) defines defaults and supported environment variables. `ENV_FILE` selects an environment file and defaults to `.env.dev`. [`.env.example`](.env.example), [`.env.dev`](.env.dev), [`.env.staging`](.env.staging) and [`.env.production`](.env.production) are versioned templates with all supported setting names, defaults and explicit placeholders. The three Compose files select `.env.dev`, `.env.staging`, and `.env.production` respectively.
 
-Production mode rejects `CORS_ALLOW_ORIGINS=*`. Set explicit trusted origins, review `DOCS_ENABLED`, and disable `SERVER_RELOAD` for deployments. The production Compose command runs Uvicorn without reload. Store secrets through the deployment environment; tracked example or environment files must not contain real credentials.
+Production mode rejects `CORS_ALLOW_ORIGINS=*`. Set explicit trusted origins, review `DOCS_ENABLED`, and disable `SERVER_RELOAD` for deployments. The image entry point, `python -m app.main`, reads `SERVER_HOST`, `SERVER_PORT` and `SERVER_RELOAD`; the image defaults reload to off and the staging/production templates keep it off. Compose port mappings and healthchecks follow `SERVER_PORT`. Store secrets through the deployment environment; tracked example or environment files must not contain real credentials.
 
 Agree actual origins, MCP Host values and credentials with DevOps before
 deployment. The MCP token placeholder cannot authenticate enabled HTTP.
@@ -122,4 +122,4 @@ scripts/test-report.sh default
 
 The default lane runs unit and component tests, including local MCP stdio subprocesses, without optional infrastructure. `integration`, `acceptance`, and `live` are separate lanes for projects that add their fixtures and dependencies; live provider tests require explicit authorization. `scripts/test-report.sh default` writes local coverage artifacts under `reports/tests/` without a coverage threshold. See the [testing guide](.agents/testing-guidelines.md) for lane rules.
 
-Coding agents start with [AGENTS.md](AGENTS.md); Claude Code uses [CLAUDE.md](CLAUDE.md) as a pointer to the same rules. The [contributor guide](.agents/README.md) maps conventions to each kind of task. For diagrams, use the [component library](assets/diagrams/README.md) and follow the [diagram guide](.agents/diagram-guidelines.md) for the editable source, screenshot, reading guide, and references.
+Coding agents start with [AGENTS.md](AGENTS.md); Claude Code uses [CLAUDE.md](CLAUDE.md) as a pointer to the same rules. The [contributor guide](.agents/README.md) maps conventions to each kind of task. [Agent orchestration](.agents/agent-orchestration.md) defines triage levels and confirmed multi-agent workflows for Claude Code, Codex, Antigravity and GitHub Copilot; their native `scout`, `builder` and `reviewer` roles live in `.claude/agents/`, `.codex/agents/`, `.agents/agents/` and `.github/agents/`. GitHub Copilot also reads [`.github/copilot-instructions.md`](.github/copilot-instructions.md) and the optional RTK hook in `.github/hooks/`. For diagrams, use the [component library](assets/diagrams/README.md) and follow the [diagram guide](.agents/diagram-guidelines.md) for the editable source, screenshot, reading guide, and references.
