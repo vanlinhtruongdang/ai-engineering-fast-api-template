@@ -6,10 +6,13 @@ GitNexus is a navigation and impact aid for code changes. Its index describes a 
 
 1. Before relying on a graph result, run `node .gitnexus/run.cjs status`. Check the reported branch, indexed commit, current commit, and freshness.
 2. If stale or absent, refresh with `scripts/gitnexus-refresh.sh`. That script is the only supported refresh entry point; it runs the configured index-only PDG analysis. Never run plain `gitnexus analyze` or generate replacement `AGENTS.md` or skills from GitNexus.
+   If incremental refresh fails with an inconsistent index, run `scripts/gitnexus-refresh.sh --force` for a full rebuild, then verify status again.
 3. A relationship-affecting source or configuration edit after refresh makes graph findings stale for the next query, even when `HEAD` has not changed. Refresh before using the graph again.
 4. Documentation-only work does not need a graph query. Do not claim current graph coverage when the status says stale.
 
-The local `.gitnexus/` directory is ignored by Git. On a fresh checkout, the status helper may not exist yet; run the refresh script to create local state, then check status. A branch or commit mismatch is a stale index even when the graph database can still answer queries.
+The local `.gitnexus/` directory is ignored by Git. On a fresh checkout, the status helper may not exist yet; run the refresh script to create local state, then check status. A branch or commit mismatch is a stale index even when the graph database can still answer queries. Never import an index built from another checkout or template as current project evidence. A project created from this template must rename the alias in `.gitnexusrc` and in these guides, then build its own index.
+
+GitNexus indexes code. It does not cover the meaning of design or contract documents; read those directly.
 
 ## Before changing a symbol
 
