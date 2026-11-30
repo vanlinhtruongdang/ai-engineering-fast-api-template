@@ -29,18 +29,14 @@ if ! jq -e '
     (.key | type == "string" and length > 0) and
     (.value | type == "object") and
     (.value.source | type == "string" and length > 0) and
-    (
-      .value.sourceType == "github" or
-      (.value.sourceType == "well-known" and
-       (.value.sourceUrl | type == "string" and length > 0))
-    )
+    .value.sourceType == "github"
   )
 ' "$CATALOG_FILE" >/dev/null; then
   printf 'Invalid skill catalog: expected a map of skills with supported source fields.\n' >&2
   exit 1
 fi
 
-entries="$(jq -r 'to_entries[] | [.key, (if .value.sourceType == "github" then .value.source else .value.sourceUrl end)] | @tsv' "$CATALOG_FILE")"
+entries="$(jq -r 'to_entries[] | [.key, .value.source] | @tsv' "$CATALOG_FILE")"
 failed=()
 installed=0
 cd "$ROOT_DIR"

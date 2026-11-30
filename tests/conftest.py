@@ -2,6 +2,8 @@
 
 import os
 
+pytest_plugins = ["tests.pytest_contract"]
+
 _SETTINGS_ENVIRONMENT_VARIABLES = (
     "ENVIRONMENT",
     "API_PREFIX",
