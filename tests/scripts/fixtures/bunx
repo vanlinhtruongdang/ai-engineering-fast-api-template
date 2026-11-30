@@ -9,6 +9,6 @@ printf '%s\t%s\n' "$6" "$4" >> "$INSTALL_TEST_ROOT/calls.tsv"
 # Reproduce both CLI lock writes and subprocess stdin consumption.
 printf '{"version":1,"skills":{"%s":{}}}\n' "$6" > skills-lock.json
 while IFS= read -r ignored; do :; done
-if [[ "$6" == bun && "${INSTALL_TEST_FAIL_BUN:-0}" == 1 ]]; then
+if [[ "$6" == "${INSTALL_TEST_FAIL_SKILL:-}" ]]; then
   exit 1
 fi
