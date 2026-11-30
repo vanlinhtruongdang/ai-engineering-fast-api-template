@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI
@@ -28,7 +28,7 @@ def _parse_cors_values(raw_value: str, *, default_wildcard: bool = False) -> lis
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     configure_logging()
     async with AsyncExitStack() as stack:
         if _app.state.mcp_server is not None:
