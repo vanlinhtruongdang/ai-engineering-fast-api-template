@@ -44,6 +44,7 @@ project that needs to explain a validated status:
 ```python
 from typing import Literal
 
+
 @server.prompt()
 async def explain_health(status: Literal["ok", "unavailable"]) -> str:
     """Ask the host to explain a validated health status."""
