@@ -29,7 +29,8 @@ COPY --from=builder /opt/fastapi-template-venv /opt/fastapi-template-venv
 COPY app /app/app
 
 ENV PATH="/opt/fastapi-template-venv/bin:${PATH}" \
-    PYTHONPATH="/app"
+    PYTHONPATH="/app" \
+    SERVER_RELOAD=false
 
 RUN mkdir -p /app/logs /tmp/fastapi-template-logs \
     && chown -R appuser:appgroup /app /tmp/fastapi-template-logs
@@ -38,6 +39,7 @@ USER appuser
 EXPOSE 1114
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:1114/health', timeout=3)"
+  CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.getenv('SERVER_PORT', '1114') + '/health', timeout=3)"
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "1114"]
+# The entry point reads SERVER_HOST, SERVER_PORT and SERVER_RELOAD from settings.
+CMD ["python", "-m", "app.main"]

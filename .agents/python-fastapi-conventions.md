@@ -6,6 +6,7 @@ These are the baseline conventions for this template and for projects that retai
 
 - Use Python `>=3.12,<3.14`, as declared in `pyproject.toml`; Ruff targets Python 3.12. Add type hints to public functions and data structures. Prefer direct, readable code and the standard library before a new dependency.
 - Install the locked development environment with `uv sync --locked`. Ruff and Ty are development dependencies, not runtime dependencies. Run `uv run ruff format --check`, `uv run ruff check`, and `uv run ty check` for Python changes; `scripts/verify.sh` also runs the default test lane.
+- Activate this checkout with `source .venv/bin/activate` after syncing, especially when the terminal inherited `VIRTUAL_ENV` or `PATH` from another repository. Check the interpreter and imported `app` path before diagnosing environment-dependent failures; do not use `uv --active` to target another project's environment.
 - Follow the configured Ruff rule set and Ty error rules in `pyproject.toml`. The only current Ruff file exceptions cover pytest assertions and the container bind host. Do not silence a diagnostic without explaining a concrete false positive or boundary.
 - Avoid expensive work at import time. Cache only stable computations at a boundary whose invalidation is understood. Optimize after measurement.
 
