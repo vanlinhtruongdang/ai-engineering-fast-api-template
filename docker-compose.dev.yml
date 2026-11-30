@@ -3,23 +3,20 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    command: ["python", "-m", "app.main"]
     env_file:
       - .env.dev
     environment:
       ENV_FILE: .env.dev
     ports:
-      - "1114:1114"
+      - "${SERVER_PORT:-1114}:${SERVER_PORT:-1114}"
     volumes:
       - ./app:/app/app:ro
     healthcheck:
       test:
-        [
-          "CMD",
-          "python",
-          "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:1114/health', timeout=3)",
-        ]
+        - CMD
+        - python
+        - -c
+        - import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.getenv('SERVER_PORT', '1114') + '/health', timeout=3)
       interval: 30s
       timeout: 5s
       retries: 3

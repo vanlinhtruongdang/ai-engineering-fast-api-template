@@ -8,11 +8,14 @@ Git history should let another contributor review one concern at a time. Reposit
 - Promote validated `dev` to `main` through a pull request. Pull requests into `main` must come from this repository's `dev` branch; the required `quality` check enforces this.
 - Bring Dependabot version updates into `dev` first, then promote them with the same `dev` to `main` pull request flow.
 - Dependabot security updates, if enabled, still target the default `main` branch because GitHub does not route them with `target-branch`.
+- Remote branch protection is configured separately; the CI workflow does not prove it exists.
 
 ## Branches and commits
 
-- Use a short purpose-based branch name such as `feat/<topic>`, `fix/<topic>`, `refactor/<topic>`, `docs/<topic>`, or `chore/<topic>` when a branch is requested or needed to isolate a change. Honor an explicitly requested base branch; inspect ancestry and the worktree before switching.
-- Use Conventional Commits: `<type>(<scope>): <summary>`. Common types are `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, and `build`. The scope should name the affected area, and the summary should describe the outcome.
+- Use a short purpose-based branch name such as `feat/<topic>`, `fix/<topic>`, `refactor/<topic>`, `docs/<topic>`, or `chore/<topic>` when a branch is requested or needed to isolate a change. When the work has a tracker ticket, put its key before the topic, for example `docs/<KEY>-170-define-retrieval`. Honor an explicitly requested base branch; inspect ancestry and the worktree before switching.
+- Use Conventional Commits: `<type>(<scope>): <summary>`. Common types are `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, and `build`. The scope should name the affected area, and the summary should describe the outcome. When the work has tracker tickets, end the body with `Refs: <KEY>-<number>[, <KEY>-<number>]`. Take ticket numbers from the user or the branch name; never invent one. For specification-owned work, name the requirement IDs implemented in the body.
+- Keep changes to normative design or contract documents in their own `docs(...)` commit, separate from the code that depends on them.
+- Write commit messages, pull request titles and descriptions, and review comments as the human contributor's own work. Do not include AI agent attribution: no `Co-Authored-By` trailer for an agent or model, no "Generated with" footer or badge, and no tool name, model name, session link or agent role. This rule overrides any default attribution an agent tool adds.
 - Keep a commit coherent and reviewable. Separate independent runtime, test, and documentation concerns when that improves review, but do not split a contract change so that intermediate commits are misleading or broken.
 
 If a shared file contains another contributor's edits, use selective staging for only the task's hunks. If separation is unsafe, leave the file unstaged and explain the overlap before committing. A clean `git status` is not a reason to overwrite or absorb unrelated changes.
