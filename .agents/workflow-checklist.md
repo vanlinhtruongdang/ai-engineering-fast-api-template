@@ -10,6 +10,7 @@ Use this sequence for implementation and final handoff. Subject-specific rules l
 3. Trace the current flow through entry point, callers, schemas, settings, tests, and deployment configuration as needed. Before editing an existing function, class, or method, refresh a stale GitNexus index and run upstream impact analysis.
 4. Confirm that new infrastructure, dependencies, options, or extension code have a current consumer. Preserve out-of-scope work and secret-bearing files.
 5. For L3, use [agent orchestration](agent-orchestration.md#l3-planning-and-review) to record 2–4 high-consequence cases and get the user's confirmation of the build plan and both review assignments.
+6. For L2–L3, write the [context pack](agent-orchestration.md#decomposition) and the slice plan with owned files before the first build brief. When the workflow has a tests phase, read each test's assertions against its case and record its expected failure before the implement phase starts; other workflows use the evidence named in [Decomposition](agent-orchestration.md#decomposition).
 
 ## While editing
 
@@ -21,15 +22,15 @@ Use this sequence for implementation and final handoff. Subject-specific rules l
 
 ## Before finishing
 
-1. Review the working-tree diff and `git status --short`. Check links, commands, examples, and claims in changed documentation against their sources.
+1. Review the working-tree diff and `git status --short`. Before relying on a subagent's claim, open its `path:line` or rerun its command. Check links, commands, examples, and claims in changed documentation against their sources.
 2. Run the smallest checks that cover the actual change. For Python changes, `scripts/verify.sh` is the default gate; use the lane-specific scripts when the feature requires more. Documentation-only edits need link/claim review and `git diff --check`; do not describe them as runtime-tested.
 3. Record any relevant benchmark with its workload if performance was changed. Recheck public docs when API or settings contracts changed.
 4. Report the completed artifact or behavior, evidence, and material unverified boundary. Do not claim broader verification than was run. For specification-owned work, also list the requirement IDs implemented and deferred, and any gap between the specification and the code.
 5. If committing, stage only task files, inspect the staged diff, run `gitnexus detect_changes --repo fastapi_template --scope staged`, then refresh the index after the commit.
 
-## Before merging L3 work
+## Before merging L2–L3 work
 
-1. Give the two independent reviewers the same base, candidate commit, acceptance cases and test results, with one reviewing the contract and one reviewing runtime behavior or its verification cases.
+1. Give the two independent reviewers (on two other providers at L3) the same base, candidate commit, acceptance cases and test results, with one reviewing the contract and one reviewing runtime behavior or its verification cases.
 2. Confirm both reviews are in, P0/P1 closure is verified on the merge candidate, and affected risk paths were rechecked after fixes. Record the impact, owner and target date for deferred P2 findings. See [L3 planning and review](agent-orchestration.md#l3-planning-and-review).
 
 For container changes, preserve non-root runtime, avoid baking secrets into images, and review the affected development, staging, and production Compose files. Add an environment-specific value only when the runtime contract needs it.
