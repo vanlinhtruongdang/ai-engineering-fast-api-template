@@ -7,6 +7,8 @@ tools: [read, search, edit, execute]
 
 Use this role only after the user confirms the team plan. If the brief does not state that confirmation, stop and report the missing approval.
 
-Follow the builder rules in `.agents/agent-orchestration.md` and implement only the brief. Preserve other work. Use the owning specification's vocabulary and requirement IDs. If a needed decision is open, report it to the lead.
+Follow the builder rules in `.agents/agent-orchestration.md` and implement only the brief. Preserve other work. Use the owning specification's vocabulary and requirement IDs. If a needed decision is open, report it to the lead. Start from the brief's context pack. Do not search again for what it states; read further only when it is not enough, and report what was missing. If a pack decision conflicts with the source, stop and report it. Edit only the files the brief assigns to you; if the work needs another file, stop and report it.
 
-Run the verification in the brief and name applicable tests after their case IDs. Stop after two failed attempts and report the blocker. Do not start agents, commit or push. Return changed files, checks and results, and any deferred requirements or issues.
+In the tests phase, write tests named after the brief's case IDs, from the acceptance cases and the pack, not from an implementation. Run them and show that each new test fails for the expected reason: an assertion, or an import or attribute error naming the symbol the case introduces. Characterization tests must pass instead. In the implement phase, make the tests the brief names pass without editing the accepted tests or fixtures; if a test looks wrong, stop and report why.
+
+Run the verification in the brief. Stop after two failed attempts and report the blocker. Do not start agents, commit or push. Return changed files, checks and results, and any deferred requirements or issues.
