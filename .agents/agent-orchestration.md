@@ -13,7 +13,7 @@ Use this guide to choose a workflow, level, model and effort for Claude Code, Co
 
 1. Triage every task: pick the workflow and level below, and state them in one line before working.
 2. L0–L1: work as one agent. Start no subagent.
-3. L2–L3: write a team proposal and wait for the user's confirmation before starting any subagent or cross-provider task. The user may change models, effort or stages.
+3. L2–L3: split the work as described in [Decomposition](#decomposition), write a team proposal and wait for the user's confirmation before starting any subagent or cross-provider task. The user may change models, effort or stages.
 4. Ask again before using GPT-6 Astra or Claude Fable, before escalating a model, before a second review round, and before any stage the confirmed proposal did not include.
 5. Subagents never start other agents.
 
@@ -22,11 +22,12 @@ Workflow: feature | debug | refactor | optimize | spec-change | ai-agent
 Level: L2 | L3 — risk flags: <flags or none>
 Lead provider: Claude Code | Codex | Antigravity | GitHub Copilot
 Stages:
-  1. scout, if needed (provider, model, effort): <what it finds>
-  2. lead (provider, model, effort): <plan and acceptance cases>
-  3. builder (provider, model, effort): <slice>
-  4. lead: <verification commands and expected results>
-  5. reviewer (provider, model, effort): <L2 combined review, or L3 parallel contract and runtime reviews>
+  1. scouts, if needed (provider, model, effort): <one line per question>
+  2. lead (provider, model, effort): <context pack, acceptance cases, slices with owned files>
+  3. builder, tests phase (provider, model, effort): <case IDs → test files>
+  4. builder, implement phase (provider, model, effort): <one line per slice: owned files, acceptance check, order>
+  5. lead: <verification commands and expected results>
+  6. reviewers (provider, model, effort): <parallel contract and runtime reviews>
 Skipped stages and why: <...>
 Confirmation points: <...>
 ```
@@ -37,8 +38,8 @@ Confirmation points: <...>
 | ----- | -------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
 | L0    | Typo, link, one-line configuration or wording            | One agent at low effort                                                     | None                                     |
 | L1    | One to three files, known cause, existing tests cover it | One agent at medium effort                                                  | The agent runs the checks                |
-| L2    | Several files or one layer boundary, new tests needed    | Lead, builder, reviewer from the same provider by default                   | `reviewer` from the same provider by default |
-| L3    | Any risk flag below                                      | Lead and builder at high effort, confirmed plan before building             | Two independent reviewers on different providers, neither the lead provider |
+| L2    | Several files or one layer boundary, new tests needed    | Lead, builder (tests phase, then implement phase), reviewers from the same provider by default | Parallel contract and runtime `reviewer`s from the same provider by default |
+| L3    | Any risk flag below                                      | Lead and builder (tests phase, then implement phase) at high effort, confirmed plan before building | Two independent reviewers on different providers, neither the lead provider |
 
 Risk flags put a task at L3: migrations or DDL, authentication or authorization (including MCP authentication), a public API or wire contract, durable writes that rely on locks, receipts or idempotency, data deletion, edits to the project's normative design or contract documents, and agent prompts that ship to users.
 
@@ -53,11 +54,38 @@ Use the lead provider's column where available. Read the L2 entries as lead → 
 | L2 | Opus 5.5 `medium` → Sonnet 5.5 `medium` → Opus 5.5 `high` | `gpt-6.1-sol` `medium` → `gpt-6.1-terra` `medium` → `gpt-6.1-sol` `high` | `gemini-4-argon` `medium` → `gemini-4-neon` `medium` → `gemini-4-argon` `high` |
 | L3 | Opus 5.5 `high` → Sonnet 5.5 `high` | `gpt-6.2-sol` `high` → `gpt-6.1-terra` `high` | `gemini-4-argon` `high` → `gemini-4-neon` `high` |
 
-Use `scout` when the task needs a broad search of code or specifications, or when verification output is too long to read. Use Haiku 5.5, `gpt-6-luna` or `gemini-4-hydrogen` at `low` on the lead provider; for Copilot, use the selected model at `low` `reasoning_effort` when supported. The scout returns source locations and evidence to read. The builder implements the confirmed plan and runs its focused tests. The lead owns the plan, integration, verification and handoff.
+Use `scout` when the task needs a broad search of code or specifications, or when verification output is too long to read. Use Haiku 5.5, `gpt-6-luna` or `gemini-4-hydrogen` at `low` on the lead provider; for Copilot, use the selected model at `low` `reasoning_effort` when supported. The scout returns source locations and evidence to read. The builder writes the tests or implements one slice of the confirmed plan, using the builder model for its level in both phases. The lead owns the context pack, plan, integration, verification and handoff.
 
 The lead runs the applicable quality and contract checks directly. Use `scripts/verify.sh` for the default Python quality gate, `gitnexus impact` before changing an existing symbol, and any offline contract check the project defines when its inputs change.
 
 Native role definitions live in `.claude/agents/` for Claude Code, `.codex/agents/` for Codex, `.agents/agents/` for Antigravity, and `.github/agents/` for GitHub Copilot. Antigravity's native definitions inherit the session model. GitHub Copilot profiles omit `model` and `target`; session-model inheritance is the fallback after higher-priority subagent settings. Copilot roles remain available to native subagent delegation: `disable-model-invocation: true` would block that path, not just automatic role selection. The lead must obtain team confirmation before invoking a role and include it in the brief; this is an instruction-level gate. When the confirmed model or effort needs explicit selection, use a supported native invocation or T3 delegation with those settings, and include the role file in the brief. Raise effort before moving to a stronger model, one step at a time.
+
+## Decomposition
+
+At L2–L3, give each subagent one question or one slice, with its own acceptance check. Read-only work (scouting and review) can be split freely and run in parallel. Split write work only where file ownership and dependencies separate it, because two writers that share a decision drift apart. Every extra agent costs a cold start, so the lead hands each one the context it needs instead of letting it search again.
+
+**Context pack.** Before the first build or review brief, the lead writes one context pack of at most about 60 lines, labels it with a version (`pack v1`, `pack v2`) and pastes the current version unchanged into every brief of the task. It has two parts:
+
+- **Decisions**, which stay fixed unless the lead corrects them: the acceptance cases with requirement or case IDs and the invariants they protect; the decisions every slice shares, such as names, signatures, schemas, error and status codes, settings keys and where each belongs; the conventions to copy, as an existing example; and the verification commands.
+- **Anchors**: the entry points, callers and tests that matter, as `path:line` with one line each. The lead opens each one before adding it, and refreshes the anchors before each phase and before review, because earlier edits move lines.
+
+Subagents start from the pack and do not search again for what it already states. They read further only when the pack is not enough, and they report what was missing. If a subagent finds that a decision conflicts with the source, it stops and reports the conflict. When the lead corrects a decision, the lead stops and rebriefs every active agent that depends on it, and rechecks the tests and slices already built on the old decision.
+
+**Scouts.** Scouts run before the pack exists, so each one gets its own question brief. Use one scout per question, with up to four in parallel, for example "every caller of `get_settings`" or "the tests that cover readiness". Before the lead copies a scout's `path:line` into the pack, the lead opens that line to confirm it.
+
+**Tests phase, then implement phase.** When an L2–L3 task adds or changes behavior that code tests can check (Feature, Debug, AI agent), one tests-phase builder writes the tests, then one implement-phase builder runs per slice. Each is a separate subagent with its own brief.
+
+1. The tests phase writes tests from the acceptance cases and the pack, without seeing an implementation, names each after its case ID and runs them. Each new test must fail for the expected reason: an assertion, or an import or attribute error that names the symbol the case introduces. A failure for any other reason, such as a broken fixture or an unrelated import, means the test is not finished.
+2. The lead then reads every test's setup and assertions against the owning requirement or case. Having a test per case is not enough: a test that asserts the wrong status or field encodes the wrong contract. The lead records the observed failing result for each case.
+3. The implement phase makes the tests its brief names pass. It must not edit the accepted tests or fixtures. If a test looks wrong, the builder stops and reports why. Only the lead may change an accepted test, after checking the case it encodes, and then reruns it to see the expected failure. At L3, changing an acceptance case needs the user's confirmation.
+
+Other workflows use their own evidence instead of a failing test. In a refactor, characterization tests must pass on the current code, and the phase is skipped when existing tests already lock the behavior. Optimize uses the measured baseline, and a spec change uses its updated verification cases and contract checks. Documentation-only and test-only tasks have no implement phase.
+
+**Slices.** A task has at most three implement slices. Each slice owns a disjoint set of files, and its brief names the tests it must pass. Tests that span slices run after the last slice. Record decisions that cross slices in the pack before building. Run slices one at a time in dependency order. After each slice, the lead checks that its diff stays within its owned files and leaves the accepted tests and fixtures unchanged, then verifies it before the next slice starts. Run slices in parallel only when they share no file and do not depend on each other, the accepted tests are committed on the task branch before the worktrees are created, and the lead merges the slices and runs the full verification before review. If a task needs more than three slices, split it into separate tasks.
+
+**Reviews.** Contract and runtime reviews run in parallel at L2 on the lead provider and at L3 on two other providers. Steps 2 and 3 of [L3 planning and review](#l3-planning-and-review) apply at both levels. A combined review by one reviewer is allowed only at L2, and only when the user confirms it. Reviewers check the pack decisions relevant to their focus against the source, and a wrong decision is a finding. They spend the rest of their effort on test intent, file ownership and the integrated candidate.
+
+**Lead verification.** Treat a subagent claim without `path:line` or command output as unverified. Before acting on a claim, open the cited line or rerun the command.
 
 ## Provider fallback
 
@@ -77,7 +105,7 @@ Report the blocked stage, reason, candidate provider, model, effort and any quot
 
 ## L3 planning and review
 
-Apply these steps to every L3 workflow.
+Apply these steps to every L3 workflow. Steps 2 and 3 also apply to the parallel L2 reviews on the lead provider.
 
 1. Before build, the lead identifies 2–4 scenarios with the largest consequences. For each, record the requirement ID or invariant, the triggering input or state, the expected outcome, and the verification command or procedure. Confirm the plan with the user before building. A Claude-, Codex- or GitHub Copilot-led plan may include an Antigravity delegate before build for one bounded question about specifications, fixtures, tables or diagrams.
 2. After build and lead verification, give both reviewers the same base, candidate commit, acceptance cases and available test results. Launch both in parallel. Each receives its assigned focus and submits findings independently before reading the other review. The two reviews count as one round.
@@ -93,17 +121,18 @@ Apply these steps to every L3 workflow.
 - **Contract review** checks the owning specification, applicability, invariants, fixtures and expected outcomes. The reviewer looks for a consequential case the plan missed. For a spec change, check consistency with the higher design layers.
 - **Runtime review** traces the affected entry point to the final persisted state or response. Check relevant failure paths such as authorization, retry, rollback and concurrency. For a specification-only change, check whether the verification cases can establish the expected behavior and state any runtime limits.
 
-For L2, one reviewer on the lead provider covers both focuses. The [working checklist](workflow-checklist.md) records the checks before build and merge.
+For L2, two reviewers on the lead provider take the contract and runtime focus in parallel. The [working checklist](workflow-checklist.md) records the checks before build and merge.
 
 ## Workflows
 
 **Feature.** At L1, one agent follows the `lean-build` skill. At L2–L3:
 
-1. Identify the owning specification or contract, its requirement IDs and verification cases, and the code entry points ([evidence and scope](evidence-and-scope.md)). Use a scout if the search is broad.
-2. The lead defines the acceptance check, slice, files, tests named by case ID and open specification points. Run `gitnexus impact` here.
-3. `builder` implements and runs focused tests.
-4. The lead runs `scripts/verify.sh`.
-5. Run the review for the selected level. The lead fixes small findings directly.
+1. Identify the owning specification or contract, its requirement IDs and verification cases, and the code entry points ([evidence and scope](evidence-and-scope.md)). Use one scout per question if the search is broad.
+2. The lead defines the acceptance check, slices with owned files, tests named by case ID and open specification points, then writes the context pack. Run `gitnexus impact` here.
+3. `builder` tests phase writes the failing tests. The lead checks them against the cases.
+4. `builder` implement phase builds each slice in order and runs focused tests. The lead checks each slice.
+5. The lead runs `scripts/verify.sh`.
+6. Run the review for the selected level. The lead fixes small findings directly.
 
 **Debug.**
 
@@ -111,15 +140,15 @@ For L2, one reviewer on the lead provider covers both focuses. The [working chec
 2. If the cause is known, follow the `surgical-patch` skill: one agent at L1, otherwise the builder.
 3. If the cause is unknown or intermittent, the lead investigates with the `investigate-first` skill at high effort and ranks hypotheses by evidence.
 4. After two rejected hypotheses, propose a second opinion from a different provider. Send the symptom, the evidence and the rejected hypotheses.
-5. Every fix comes with a regression test that fails before the fix and passes after it.
+5. Every fix comes with a regression test that fails before the fix and passes after it. When a builder fixes the bug, a tests-phase builder writes the regression test first.
 
 **Refactor.**
 
-1. Lock behavior first. If coverage is missing, `builder` writes characterization tests before any structural edit.
+1. Lock behavior first. If coverage is missing, `builder` tests phase writes characterization tests that pass on the current code before any structural edit.
 2. Run `gitnexus impact` upstream and inspect the callers. Use a scout if the search is broad.
 3. The lead plans ordered steps that each move one ownership boundary, following the `safe-refactor` skill.
 4. The builder applies the steps using the confirmed level and effort. The lead verifies after each step.
-5. Ask the reviewer or reviewers to compare behavior before and after. A public interface change makes the task L3.
+5. Ask the reviewers to compare behavior before and after. A public interface change makes the task L3.
 
 **Optimize.**
 
@@ -140,23 +169,25 @@ For L2, one reviewer on the lead provider covers both focuses. The [working chec
 **AI agent.** Usually L3 because prompts ship to users.
 
 1. The lead writes the contract from [agent design principles](agent-design-principles.md) at high effort.
-2. `builder` implements the prompts and graph with fake-model component tests.
+2. `builder` tests phase writes fake-model component tests from the contract; `builder` implement phase builds the prompts and graph to pass them.
 3. The live eval runs only with user authorization. Record the provider, the number of runs and the cost.
 4. Run the review for the selected level. Include invalid or missing output, failure handling and retry in the brief when relevant.
 
 ## Briefs and results
 
-A brief to any subagent or delegate fits in about 40 lines:
+A brief to any subagent or delegate fits in about 40 lines, plus the task's [context pack](#decomposition):
 
 ```text
 Goal and acceptance check:
 Workflow, level, risk flags:
+Role and phase: scout question | builder tests phase | builder implement phase, slice <n> and the tests it must pass | reviewer
 Specification sections and requirement IDs (if any):
-Files in scope:
-Review only: focus (combined | contract | runtime), base and candidate commit, test results:
+Files you own (edit only these); files to read; files not to touch:
+Context pack: <current version, pasted unchanged; not for scouts>
+Review only: focus (contract | runtime | combined, L2 only, when the user confirmed one reviewer), base and candidate commit, test results:
 Non-goals:
 Verification command:
-Attempt limit: 2
+Attempt limit: 2 for this question, phase or slice, counting earlier briefs
 Return: the result format below
 ```
 
@@ -175,7 +206,7 @@ Check `orchestrator_capabilities` for the selected environment before the first 
 | Antigravity | `antigravity` | `thought_level` |
 | GitHub Copilot | `acpRegistry_github_copilot` | `reasoning_effort` |
 
-For example, an Antigravity L3 reviewer uses `target.options: [{ "id": "thought_level", "value": "high" }]`. For the parallel L3 review, start two async tasks with role `review` and separate briefs. Require read-only work in both briefs. Reviewers return findings and the lead applies fixes. Compare both returned base and candidate commits against the brief.
+For example, an Antigravity L3 reviewer uses `target.options: [{ "id": "thought_level", "value": "high" }]`. For the parallel L2–L3 review, start two async tasks with role `review` and separate briefs. Require read-only work in both briefs. Reviewers return findings and the lead applies fixes. Compare both returned base and candidate commits against the brief.
 
 When GitHub Copilot is explicitly selected as the T3 provider, use `reasoning_effort` if the selected model supports it. Copilot profiles do not set a fixed model recommendation; explicitly select any model required by the confirmed plan rather than assuming session inheritance.
 
@@ -183,6 +214,6 @@ For same-provider roles, use the native subagent when the host can run the confi
 
 ## Stop-loss and measurement
 
-- Each stage gets at most two attempts. After the second failure, stop and propose the next step to the user. Consider higher effort first, then a stronger model, then a different provider.
+- Each question, phase or slice gets at most two attempts, counted across revised briefs and replacement agents. A stop for a test the lead confirms was wrong does not count. After the second failure, stop and propose the next step to the user. Consider higher effort first, then a stronger model, then a different provider.
 - Hold at most two review rounds. Never resend the same brief to the same delegate.
 - An L2–L3 handoff reports the workflow, level, provider, model and effort for each stage, attempts, review rounds and outcome. For L3, record when each verified P0/P1 was found, what each review added, and elapsed time. Use evidence from regular work to revisit the defaults after about 20 tasks.
