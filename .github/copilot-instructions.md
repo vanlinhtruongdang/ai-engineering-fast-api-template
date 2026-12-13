@@ -37,8 +37,10 @@ Follow [AGENTS.md](../AGENTS.md) as the repository entry point. RTK is optional;
 when unavailable, run commands directly and report that compression is disabled.
 
 Start no subagent before the user confirms the team plan. Include that
-confirmation in each role brief. This is an instruction-level gate, not a
-technical permission boundary.
+confirmation in each role brief. Reviewers in the [pull request review
+loop](../.agents/agent-orchestration.md#pull-request-review-loop) need no separate
+confirmation; cite that loop and the pull request in their briefs. This is an
+instruction-level gate, not a technical permission boundary.
 
 The RTK hook targets shell tools in trusted Copilot CLI sessions. In the reviewed
 Copilot CLI 1.0.116 T3 ACP session, repository hooks were skipped; do not assume

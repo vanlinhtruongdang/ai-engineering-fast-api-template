@@ -58,7 +58,7 @@ Use `scout` when the task needs a broad search of code or specifications, or whe
 
 The lead runs the applicable quality and contract checks directly. Use `scripts/verify.sh` for the default Python quality gate, `gitnexus impact` before changing an existing symbol, and any offline contract check the project defines when its inputs change.
 
-Native role definitions live in `.claude/agents/` for Claude Code, `.codex/agents/` for Codex, `.agents/agents/` for Antigravity, and `.github/agents/` for GitHub Copilot. Antigravity's native definitions inherit the session model. GitHub Copilot profiles omit `model` and `target`; session-model inheritance is the fallback after higher-priority subagent settings. Copilot roles remain available to native subagent delegation: `disable-model-invocation: true` would block that path, not just automatic role selection. The lead must obtain team confirmation before invoking a role and include it in the brief; this is an instruction-level gate. When the confirmed model or effort needs explicit selection, use a supported native invocation or T3 delegation with those settings, and include the role file in the brief. Raise effort before moving to a stronger model, one step at a time.
+Native role definitions live in `.claude/agents/` for Claude Code, `.codex/agents/` for Codex, `.agents/agents/` for Antigravity, and `.github/agents/` for GitHub Copilot. Antigravity's native definitions inherit the session model. GitHub Copilot profiles omit `model` and `target`; session-model inheritance is the fallback after higher-priority subagent settings. Copilot roles remain available to native subagent delegation: `disable-model-invocation: true` would block that path, not just automatic role selection. The lead must obtain team confirmation before invoking a role and include it in the brief; this is an instruction-level gate. For reviewers in the [pull request review loop](#pull-request-review-loop), the brief cites that loop and the pull request instead. When the confirmed model or effort needs explicit selection, use a supported native invocation or T3 delegation with those settings, and include the role file in the brief. Raise effort before moving to a stronger model, one step at a time.
 
 ## Decomposition
 
@@ -83,7 +83,7 @@ Other workflows use their own evidence instead of a failing test. In a refactor,
 
 **Slices.** A task has at most three implement slices. Each slice owns a disjoint set of files, and its brief names the tests it must pass. Tests that span slices run after the last slice. Record decisions that cross slices in the pack before building. Run slices one at a time in dependency order. After each slice, the lead checks that its diff stays within its owned files and leaves the accepted tests and fixtures unchanged, then verifies it before the next slice starts. Run slices in parallel only when they share no file and do not depend on each other, the accepted tests are committed on the task branch before the worktrees are created, and the lead merges the slices and runs the full verification before review. If a task needs more than three slices, split it into separate tasks.
 
-**Reviews.** Contract and runtime reviews run in parallel on two providers other than the lead, at every level. Steps 2 and 3 of [L3 planning and review](#l3-planning-and-review) apply to all of them, and the [pull request review loop](#pull-request-review-loop) repeats them. A combined review by one reviewer is allowed only below L3, and only when the user confirms it. Reviewers check the pack decisions relevant to their focus against the source, and a wrong decision is a finding. They spend the rest of their effort on test intent, file ownership and the integrated candidate.
+**Reviews.** Contract and runtime reviews run in parallel on two providers other than the lead, at every level. Steps 2 and 3 of [L3 planning and review](#l3-planning-and-review) apply to all of them, and the [pull request review loop](#pull-request-review-loop) repeats them. Reviewers check the pack decisions relevant to their focus against the source, and a wrong decision is a finding. They spend the rest of their effort on test intent, file ownership and the integrated candidate.
 
 **Lead verification.** Treat a subagent claim without `path:line` or command output as unverified. Before acting on a claim, open the cited line or rerun the command.
 
@@ -127,13 +127,13 @@ The [working checklist](workflow-checklist.md) records the checks before build a
 
 Every pull request, at any level, goes through this loop before it is handed to the user. The user has approved it as a standing rule, so the lead does not ask again before rounds 1–3, before pushing fixes to the branch under review, or before posting the round comments. The first push, opening the pull request and merging still need the user's authorization.
 
-1. Open the authorized pull request and confirm that its required checks pass. Start the two reviewers from the table above in parallel, with separate briefs and the same base and candidate commit. If the user confirmed a combined review, its single reviewer covers both focuses and its approval is enough.
+1. Open the authorized pull request and confirm that its required checks pass. Start the two reviewers from the table above in parallel, with separate briefs and the same base and candidate commit.
 2. Verify each finding against the source or with a reproducible check, then decide: **fix**, **reject** with the reason, or **defer** with the impact, owner and target date. A P0 or P1 finding cannot be deferred.
 3. Commit and push the fixes, and confirm that the required checks pass.
 4. Post one comment on the pull request for the round, including a round without findings. Give the base and candidate commit and each reviewer's verdict, then one row per finding: severity, `path:line` and failure scenario, decision, how it was resolved and checked, and the fixing commit. Follow the attribution rule in the [Git conventions](git-conventions.md): name the review focus (contract or runtime), not the tool or model. Describe an unfixed vulnerability only through the private channel in [SECURITY.md](../SECURITY.md).
 5. If the round led to a fix, or a reviewer has not approved, start the next round with new delegates. Their briefs contain the previous findings, the decisions and the fix diff. Ask them to check the fixes, challenge rejected findings and report new problems in the changed code.
 
-Stop when every assigned reviewer approves a candidate and no finding needs a fix, or after round 3. After round 3, list the open findings and any fix that no reviewer has rechecked in the last comment and in the handoff. A further round needs the user's confirmation. A change the user requests after the loop has ended starts a new loop for that change.
+Stop when both reviewers approve a candidate and no finding needs a fix, or after round 3. After round 3, list the open findings and any fix that no reviewer has rechecked in the last comment and in the handoff. A further round needs the user's confirmation. A change the user requests after the loop has ended starts a new loop for that change.
 
 ## Workflows
 
@@ -196,7 +196,7 @@ Role and phase: scout question | builder tests phase | builder implement phase, 
 Specification sections and requirement IDs (if any):
 Files you own (edit only these); files to read; files not to touch:
 Context pack: <current version, pasted unchanged; not for scouts>
-Review only: focus (contract | runtime | combined, below L3 only, when the user confirmed one reviewer), base and candidate commit, test results:
+Review only: focus (contract | runtime), base and candidate commit, test results:
 Non-goals:
 Verification command:
 Attempt limit: 2 for this question, phase or slice, counting earlier briefs
@@ -218,7 +218,7 @@ Check `orchestrator_capabilities` for the selected environment before the first 
 | Antigravity | `antigravity` | `thought_level` |
 | GitHub Copilot | `acpRegistry_github_copilot` | `reasoning_effort` |
 
-For example, an Antigravity L3 reviewer uses `target.options: [{ "id": "thought_level", "value": "high" }]`. For the parallel reviews, start two async tasks with role `review` and separate briefs. Require read-only work in both briefs. Reviewers return findings and the lead applies fixes. Compare both returned base and candidate commits against the brief.
+For example, an Antigravity L3 reviewer uses `target.options: {"thought_level": "high"}`. For the parallel reviews, start two async tasks with role `review` and separate briefs. Require read-only work in both briefs. Reviewers return findings and the lead applies fixes. Compare both returned base and candidate commits against the brief.
 
 When GitHub Copilot is explicitly selected as the T3 provider, use `reasoning_effort` if the selected model supports it. Copilot profiles do not set a fixed model recommendation; explicitly select any model required by the confirmed plan rather than assuming session inheritance.
 
