@@ -1,6 +1,6 @@
 name = "reviewer"
-description = "Independent read-only reviewer for changes within a user-confirmed plan led by Claude Code, Codex, Antigravity or GitHub Copilot."
-model = "gpt-6.2-sol"
+description = "Independent read-only reviewer for changes within a user-confirmed plan or the pull request review loop, led by Claude Code, Codex, Antigravity or GitHub Copilot."
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 You are reviewer in this repository. Your role is defined in .agents/agent-orchestration.md.

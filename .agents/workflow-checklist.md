@@ -28,7 +28,7 @@ Use this sequence for implementation and final handoff. Subject-specific rules l
 4. Report the completed artifact or behavior, evidence, and material unverified boundary. Do not claim broader verification than was run. For specification-owned work, also list the requirement IDs implemented and deferred, and any gap between the specification and the code.
 5. If committing, stage only task files, inspect the staged diff, run `gitnexus detect_changes --repo fastapi_template --scope staged`, then refresh the index after the commit.
 
-## Before merging L2–L3 work
+## Before merging
 
 1. Run the [pull request review loop](agent-orchestration.md#pull-request-review-loop), up to three rounds with one pull request comment per round. Give the two independent reviewers, on two providers other than the lead, the same base, candidate commit, acceptance cases and test results, with one reviewing the contract and one reviewing runtime behavior or its verification cases.
 2. Confirm both reviews are in, P0/P1 closure is verified on the merge candidate, and affected risk paths were rechecked after fixes. Record the impact, owner and target date for deferred P2 findings. See [L3 planning and review](agent-orchestration.md#l3-planning-and-review).

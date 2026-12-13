@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Review changes independently in a user-confirmed plan led by Claude Code, Codex, Antigravity or GitHub Copilot.
+description: Review changes independently in a user-confirmed plan or the pull request review loop, led by Claude Code, Codex, Antigravity or GitHub Copilot.
 include-custom-instructions: true
 tools: [read, search, execute]
 ---

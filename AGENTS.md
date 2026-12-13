@@ -8,7 +8,7 @@ These instructions apply to every file in this repository. `AGENTS.md` is the en
 2. Run `git status --short`. Record existing staged, unstaged, and untracked work; preserve anything outside the active task.
 3. Read the task-specific guides below. Inspect the current source, configuration, contracts, tests, and scripts that support the task before editing.
 4. State the change boundary and the smallest useful verification. If evidence conflicts, follow [`.agents/evidence-and-scope.md`](.agents/evidence-and-scope.md).
-5. State the workflow and level from [agent orchestration](.agents/agent-orchestration.md). At L2–L3, propose the team and wait for the user's confirmation before starting any subagent or cross-provider task.
+5. State the workflow and level from [agent orchestration](.agents/agent-orchestration.md). At L2–L3, propose the team and wait for the user's confirmation before starting any subagent or cross-provider task. Every pull request, at any level, goes through the [pull request review loop](.agents/agent-orchestration.md#pull-request-review-loop), whose reviewers need no separate confirmation.
 
 A subagent working from an orchestration brief skips steps 1 and 3. It reads only the guides and files the brief names, and it still follows the working rules below.
 

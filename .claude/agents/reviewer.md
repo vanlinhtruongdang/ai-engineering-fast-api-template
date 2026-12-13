@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Independent read-only reviewer for changes within a user-confirmed plan led by Claude Code, Codex, Antigravity or GitHub Copilot.
+description: Independent read-only reviewer for changes within a user-confirmed plan or the pull request review loop, led by Claude Code, Codex, Antigravity or GitHub Copilot.
 tools: Read, Glob, Grep, Bash
 disallowedTools: Agent, Edit, Write, NotebookEdit
 model: opus
