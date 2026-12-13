@@ -60,6 +60,10 @@ jobs:
           UV_PYTHON: "3.13"
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/venv-3.13
         run: scripts/test-suite.sh default
+      # template-only:start
+      - name: Generate a project and run its checks
+        run: tests/scripts/test-copier.sh
+      # template-only:end
   container:
     runs-on: ubuntu-latest
     steps:

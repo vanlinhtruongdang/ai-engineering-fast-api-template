@@ -1,4 +1,4 @@
-# MCP for the FastAPI template
+# MCP
 
 Developers can expose selected application services to MCP clients through the
 same FastAPI process or a local stdio process. HTTP is disabled by default.

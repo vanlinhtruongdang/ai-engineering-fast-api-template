@@ -16,7 +16,7 @@ These are the baseline conventions for this template and for projects that retai
 | --- | --- |
 | `app/main.py` | Importable `app` and local `python -m app.main` entry point |
 | `app/api/app.py` | App factory, lifespan, middleware, global probe routes, router mount, documentation exposure |
-| `app/api/errors.py` | Shared [error responses](../docs/fastapi-template-architecture.md#error-responses) and their OpenAPI entry |
+| `app/api/errors.py` | Shared [error responses](../docs/architecture.md#error-responses) and their OpenAPI entry |
 | `app/api/v1/router.py` and `endpoints/` | Versioned route composition, HTTP inputs and outputs |
 | `app/mcp/` | Explicit MCP adapters, HTTP bearer boundary and independent stdio entry point; see [MCP rules](mcp-guidelines.md) |
 | `app/api/dependencies.py` | Shared HTTP dependencies where FastAPI injection helps |

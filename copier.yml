@@ -1,0 +1,51 @@
+# Questions and settings for `copier copy`. The template itself stays a working project,
+# so scripts/copier_setup.py puts the answers into the copied files.
+_min_copier_version: "9.0.0"
+_exclude:
+  - .git
+  - .venv
+  - copier.yml
+  - scripts/copier_setup.py
+  - tests/scripts/test-copier.sh
+
+project_name:
+  type: str
+  help: Project name, shown in the API documentation
+  validator: "{% if not project_name | regex_search('^[A-Za-z0-9][A-Za-z0-9 ._-]{0,49}$') %}Use up to 50 letters, digits, spaces, dots, underscores or hyphens.{% endif %}"
+
+project_slug:
+  type: str
+  help: Package name
+  default: "{{ project_name | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') }}"
+  validator: "{% if not project_slug | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$') %}Use lowercase letters, digits and single hyphens, starting with a letter.{% endif %}"
+
+description:
+  type: str
+  help: One sentence about the project
+  default: "{{ project_name }} API."
+
+author:
+  type: str
+  help: Author or team
+  default: "{{ project_name }} Maintainers"
+
+github_owner:
+  type: str
+  help: GitHub user or org/team that owns the code, without @
+  validator: "{% if not github_owner | regex_search('^[A-Za-z0-9-]+(/[A-Za-z0-9._-]+)?$') %}Enter a GitHub user or org/team.{% endif %}"
+
+_tasks:
+  - - "{{ _copier_python }}"
+    - "{{ _copier_conf.src_path }}/scripts/copier_setup.py"
+    - "{{ _copier_conf.src_path }}"
+    - "{{ project_name }}"
+    - "{{ project_slug }}"
+    - "{{ description }}"
+    - "{{ author }}"
+    - "{{ github_owner }}"
+  # The renamed project moves to another position in the lockfile.
+  - [uv, lock]
+
+_message_after_copy: |
+  Project created in {{ _copier_conf.dst_path }}.
+  Next: follow docs/repository-setup.md to create the repository and protect its branches.
