@@ -9,7 +9,7 @@ uv sync --locked
 uv run pre-commit install
 ```
 
-The second command installs both the `pre-commit` and `commit-msg` hooks. They check `uv.lock`, Ruff, Ty, YAML syntax, final newlines, committed secrets and the commit message format. The first commit takes longer because pre-commit builds its hook environments.
+The second command installs both the `pre-commit` and `commit-msg` hooks. They check `uv.lock`, Ruff, Ty, shell scripts, GitHub workflows, YAML syntax, final newlines, committed secrets and the commit message format. The first commit takes longer because pre-commit builds its hook environments.
 
 ## Make a change
 

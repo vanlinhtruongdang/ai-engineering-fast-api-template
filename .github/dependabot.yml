@@ -1,9 +1,13 @@
 version: 2
+# The cooldown skips releases that are days old, when a compromised version is most likely.
+# It does not delay security updates.
 updates:
   - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     target-branch: dev
     commit-message:
       prefix: build
@@ -17,6 +21,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     target-branch: dev
     commit-message:
       prefix: build
@@ -28,6 +34,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     target-branch: dev
     commit-message:
       prefix: build
@@ -40,6 +48,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     target-branch: dev
     commit-message:
       prefix: build

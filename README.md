@@ -17,7 +17,7 @@ The default server listens on `http://localhost:1114`. Open `/docs` or `/scalar`
 scripts/verify.sh
 ```
 
-`scripts/verify.sh` runs Ruff formatting and lint checks, Ty type checking, and the default local test lane with a coverage threshold. CI runs the same gate after `uv sync --locked --all-groups`, checks commit messages, file hooks and secrets, repeats the tests on Python 3.13, and builds the container image.
+`scripts/verify.sh` runs Ruff formatting and lint checks, Ty type checking, and the default local test lane with a coverage threshold. CI runs the same gate after `uv sync --locked --all-groups`, checks commit messages, file hooks and secrets, checks local Markdown links, repeats the tests on Python 3.13, and checks that the built container answers `/health`. A separate weekly workflow scans the locked dependencies and the image for known vulnerabilities.
 
 To contribute, install the Git hooks as described in [CONTRIBUTING.md](CONTRIBUTING.md). For a new project created from this template, follow the [repository setup guide](docs/repository-setup.md).
 
