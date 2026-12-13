@@ -52,7 +52,8 @@ jobs:
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           # External sites fail for reasons a pull request cannot fix, so only local links are checked.
-          args: --offline --include-fragments --hidden --no-progress --exclude-path .venv .
+          # .agents/skills is installed per machine and ignored by Git.
+          args: --offline --include-fragments --hidden --no-progress --exclude '/\.agents/skills/' --exclude-path .venv .
       - run: scripts/verify.sh
       - name: Test on Python 3.13
         env:
