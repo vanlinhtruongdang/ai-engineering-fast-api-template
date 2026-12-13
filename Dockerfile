@@ -24,6 +24,11 @@ RUN uv sync --locked --no-dev --no-install-project
 
 FROM base AS runtime
 
+# Debian publishes security fixes before the base image is rebuilt with them.
+RUN apt-get update \
+    && apt-get upgrade --yes \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN groupadd --gid 10001 appgroup \
     && useradd --uid 10001 --gid appgroup --create-home --shell /usr/sbin/nologin appuser
 
