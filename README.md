@@ -17,7 +17,9 @@ The default server listens on `http://localhost:1114`. Open `/docs` or `/scalar`
 scripts/verify.sh
 ```
 
-`scripts/verify.sh` runs Ruff formatting and lint checks, Ty type checking, and the default local test lane. CI runs the same gate after `uv sync --locked --all-groups` and also builds the container image.
+`scripts/verify.sh` runs Ruff formatting and lint checks, Ty type checking, and the default local test lane with a coverage threshold. CI runs the same gate after `uv sync --locked --all-groups`, checks commit messages, file hooks and secrets, repeats the tests on Python 3.13, and builds the container image.
+
+To contribute, install the Git hooks as described in [CONTRIBUTING.md](CONTRIBUTING.md). For a new project created from this template, follow the [repository setup guide](docs/repository-setup.md).
 
 ## What is included
 
@@ -40,6 +42,7 @@ The current readiness check reports `ok` because this baseline has no mandatory 
 | Python 3.12 and `uv` | Runtime and locked Python environment | Local app and Python checks |
 | Ruff | Formatter and linter, installed by `uv sync --locked` | Python changes and CI |
 | Ty | Static type checker, installed by `uv sync --locked` | Python changes and CI |
+| pre-commit and commitizen | Git hooks and commit message checks, installed by `uv sync --locked` | Commits and CI |
 | pytest, HTTPX, pytest-cov | Local tests and coverage, installed with the dev group | Test and coverage commands |
 | GitNexus CLI | Dependency/impact index; repository alias `fastapi_template` | Agents and contributors changing existing code or making commits under [repository rules](AGENTS.md) |
 | Node.js | Runs GitNexus CLI and the local `.gitnexus/run.cjs` status helper; GitNexus 1.6.12 requires `^22.18.0` or `>=24.11.0` | GitNexus commands, even when installed through Bun |
@@ -120,6 +123,10 @@ scripts/test-suite.sh default
 scripts/test-report.sh default
 ```
 
-The default lane runs unit and component tests, including local MCP stdio subprocesses, without optional infrastructure. `integration`, `acceptance`, and `live` are separate lanes for projects that add their fixtures and dependencies; live provider tests require explicit authorization. `scripts/test-report.sh default` writes local coverage artifacts under `reports/tests/` without a coverage threshold. See the [testing guide](.agents/testing-guidelines.md) for lane rules.
+The default lane runs unit and component tests, including local MCP stdio subprocesses, without optional infrastructure. `integration`, `acceptance`, and `live` are separate lanes for projects that add their fixtures and dependencies; live provider tests require explicit authorization. `scripts/test-report.sh default` writes local coverage artifacts under `reports/tests/` and fails below `fail_under` in `pyproject.toml`; `scripts/verify.sh` uses it. See the [testing guide](.agents/testing-guidelines.md) for lane rules.
 
 Coding agents start with [AGENTS.md](AGENTS.md); Claude Code uses [CLAUDE.md](CLAUDE.md) as a pointer to the same rules. The [contributor guide](.agents/README.md) maps conventions to each kind of task. [Agent orchestration](.agents/agent-orchestration.md) defines triage levels and confirmed multi-agent workflows for Claude Code, Codex, Antigravity and GitHub Copilot; their native `scout`, `builder` and `reviewer` roles live in `.claude/agents/`, `.codex/agents/`, `.agents/agents/` and `.github/agents/`. GitHub Copilot also reads [`.github/copilot-instructions.md`](.github/copilot-instructions.md) and the optional RTK hook in `.github/hooks/`. For diagrams, use the [component library](assets/diagrams/README.md) and follow the [diagram guide](.agents/diagram-guidelines.md) for the editable source, screenshot, reading guide, and references.
+
+## License
+
+[MIT](LICENSE). The vendored diagram icons keep their own licenses; see the [third-party notices](assets/diagrams/THIRD_PARTY_NOTICES.md).

@@ -1,6 +1,6 @@
 name = "builder"
 description = "Implements a written plan and its tests in this repository. Use only within a team plan the user confirmed, with a brief that names the files, acceptance check and verification command."
-model = "gpt-6.1-terra"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
 You are builder in this repository. Your role is defined in .agents/agent-orchestration.md.

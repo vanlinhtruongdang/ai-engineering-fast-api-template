@@ -1,22 +1,24 @@
+# A named stage, not COPY --from=<image>: Dependabot only updates images in FROM lines.
+FROM ghcr.io/astral-sh/uv:0.8.22 AS uv
+
 FROM python:3.12-slim-bookworm AS base
 
 LABEL org.opencontainers.image.title="FastAPI Template"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy \
-    UV_PROJECT_ENVIRONMENT=/opt/fastapi-template-venv \
-    LOG_DIR=/tmp/fastapi-template-logs \
-    PATH="/root/.local/bin:${PATH}"
+    LOG_DIR=/tmp/fastapi-template-logs
 
 WORKDIR /app
 
-# Install uv from official image and keep runtime minimal.
-COPY --from=ghcr.io/astral-sh/uv:0.8.22 /uv /uvx /bin/
-
 FROM base AS builder
 
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/opt/fastapi-template-venv
+
+# uv stays in this stage; the runtime image only receives the built environment.
+COPY --from=uv /uv /bin/
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 

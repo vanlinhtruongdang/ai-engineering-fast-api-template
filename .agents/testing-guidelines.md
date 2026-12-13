@@ -28,4 +28,4 @@ The test system has one primary taxonomy marker per test. `tests/pytest_contract
 
 ## Coverage and results
 
-`scripts/test-report.sh default` writes branch coverage to `reports/tests/` and has no coverage threshold. Coverage is evidence of execution, not correctness. Report the selected lane, whether tests were actually collected, and the result. The CI quality job runs `scripts/verify.sh`, which includes the default lane; integration, acceptance, and live behavior need their own declared setup and run evidence.
+`scripts/test-report.sh default` writes branch coverage to `reports/tests/` and fails when the combined line and branch total is below `fail_under` in `pyproject.toml`. Do not lower the threshold to make a change pass. Coverage is evidence of execution, not correctness. Report the selected lane, whether tests were actually collected, and the result. The CI quality job runs `scripts/verify.sh`, which includes the default lane with coverage, then repeats that lane on Python 3.13; integration, acceptance, and live behavior need their own declared setup and run evidence.

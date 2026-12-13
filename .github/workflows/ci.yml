@@ -2,9 +2,21 @@ name: CI
 
 on:
   push:
+    branches: [main, dev]
   pull_request:
+    # "edited" reruns the checks when the base branch changes.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The branch ruleset requires the check names "quality" and "container". A matrix on
+  # either job would rename its check and block every pull request.
   quality:
     runs-on: ubuntu-latest
     steps:
@@ -15,6 +27,9 @@ jobs:
           PR_HEAD_REF: ${{ github.head_ref }}
         run: test "$PR_HEAD_REPO" = "$GITHUB_REPOSITORY" && test "$PR_HEAD_REF" = dev
       - uses: actions/checkout@v4
+        with:
+          # Commit message and secret checks read the history.
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -22,7 +37,22 @@ jobs:
         with:
           python-version-file: .python-version
       - run: uv sync --locked --all-groups
+      - name: Check commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: uv run cz check --rev-range "$BASE_SHA..$HEAD_SHA"
+      - name: Run file hooks
+        run: uv run pre-commit run --all-files --show-diff-on-failure
+      - name: Scan history for secrets
+        run: uv run pre-commit run gitleaks-history --hook-stage manual
       - run: scripts/verify.sh
+      - name: Test on Python 3.13
+        env:
+          UV_PYTHON: "3.13"
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/venv-3.13
+        run: scripts/test-suite.sh default
   container:
     runs-on: ubuntu-latest
     steps:

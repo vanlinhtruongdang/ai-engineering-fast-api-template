@@ -26,7 +26,7 @@ Read [the architecture guide](../docs/fastapi-template-architecture.md) for the 
 | [GitNexus](gitnexus-guidelines.md) | Index lifecycle, impact queries, staged change review |
 | [Git conventions](git-conventions.md) | Branches, staging, commits, preserving work |
 | [Working checklist](workflow-checklist.md) | Task sequence and verification handoff |
-| [Agent orchestration](agent-orchestration.md) | Triage levels, confirmed teams, model and effort for Claude Code, Codex, Antigravity and GitHub Copilot, independent L3 reviews |
+| [Agent orchestration](agent-orchestration.md) | Triage levels, confirmed teams, model and effort for Claude Code, Codex, Antigravity and GitHub Copilot, pull request review loop |
 | [Evidence-led writing](ai-writing-harness.md) | Claims, structure, citations, and review of authored text |
 | [Diagrams](diagram-guidelines.md) | Visual design, orthogonal routing, Draw.io source, reading guide, screenshots, references |
 

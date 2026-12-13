@@ -37,8 +37,10 @@ Follow [AGENTS.md](../AGENTS.md) as the repository entry point. RTK is optional;
 when unavailable, run commands directly and report that compression is disabled.
 
 Start no subagent before the user confirms the team plan. Include that
-confirmation in each role brief. This is an instruction-level gate, not a
-technical permission boundary.
+confirmation in each role brief. Reviewers in the [pull request review
+loop](../.agents/agent-orchestration.md#pull-request-review-loop) need no separate
+confirmation; cite that loop and the pull request in their briefs. This is an
+instruction-level gate, not a technical permission boundary.
 
 The RTK hook targets shell tools in trusted Copilot CLI sessions. In the reviewed
 Copilot CLI 1.0.116 T3 ACP session, repository hooks were skipped; do not assume
@@ -48,27 +50,22 @@ For GitNexus refreshes, use only `scripts/gitnexus-refresh.sh`, including when t
 local runner is missing. This repository rule overrides generic skill examples
 using plain `gitnexus analyze` or `node .gitnexus/run.cjs analyze`.
 
-## Caveman and Ponytail activation
+## Ponytail activation
 
-Native Copilot CLI setup uses the user-level Caveman `sessionStart` hook in
-`~/.copilot/hooks/caveman.json` and the official `ponytail@ponytail` plugin,
+Native Copilot CLI setup uses the official `ponytail@ponytail` plugin,
 including its `sessionStart` and `userPromptSubmitted` hooks. Installing skill
-files alone does not activate either mode. These are per-user installations,
-not dependencies installed by cloning this repository.
+files alone does not activate the mode. This is a per-user installation,
+not a dependency installed by cloning this repository.
 
 For T3 ACP or another session without native startup context, use this
 instruction-level fallback once at fresh session start, before doing task work:
-read and apply [Caveman](../.agents/skills/caveman/SKILL.md) and
-[Ponytail](../.agents/skills/ponytail/SKILL.md). Defaults are `caveman` and `full`.
-Before applying those defaults, respect `CAVEMAN_DEFAULT_MODE`,
-`PONYTAIL_DEFAULT_MODE`, the nearest `.caveman.json` from the workspace upwards,
-and each tool's
-`defaultMode` in `${XDG_CONFIG_HOME:-~/.config}/<tool>/config.json`, including
-`off` or Caveman `manual`. Use the corresponding skill for another selected
-mode. Do not duplicate rules already supplied by native startup context.
+read and apply [Ponytail](../.agents/skills/ponytail/SKILL.md). The default is `full`.
+Before applying that default, respect `PONYTAIL_DEFAULT_MODE` and `defaultMode` in
+`${XDG_CONFIG_HOME:-~/.config}/ponytail/config.json`, including `off`. Do not
+duplicate rules already supplied by native startup context.
 
 Explicit user mode changes take precedence. Preserve the active mode on resume
-or compaction; do not reactivate after `stop caveman`, `stop ponytail`, or
-`normal mode`. Repository rules and required approval gates still apply.
+or compaction; do not reactivate after `stop ponytail` or `normal mode`.
+Repository rules and required approval gates still apply.
 Do not enable cloud gateways, telemetry, or automatic model routing as part
-of these style and implementation modes.
+of this implementation mode.
