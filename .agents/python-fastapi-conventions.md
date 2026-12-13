@@ -16,6 +16,7 @@ These are the baseline conventions for this template and for projects that retai
 | --- | --- |
 | `app/main.py` | Importable `app` and local `python -m app.main` entry point |
 | `app/api/app.py` | App factory, lifespan, middleware, global probe routes, router mount, documentation exposure |
+| `app/api/errors.py` | Shared [error responses](../docs/fastapi-template-architecture.md#error-responses) and their OpenAPI entry |
 | `app/api/v1/router.py` and `endpoints/` | Versioned route composition, HTTP inputs and outputs |
 | `app/mcp/` | Explicit MCP adapters, HTTP bearer boundary and independent stdio entry point; see [MCP rules](mcp-guidelines.md) |
 | `app/api/dependencies.py` | Shared HTTP dependencies where FastAPI injection helps |
@@ -29,7 +30,7 @@ For a new endpoint, define the request/response contract, add a route under the 
 
 - Keep existing versioned paths under the configurable `API_PREFIX` (default `/api/v1`). Root `/health` and `/ready` are unversioned probes and excluded from OpenAPI. The current versioned health and system routes are in `app/api/v1/`.
 - `/health` is liveness. `/ready` must reflect enabled mandatory dependencies once a project adds them; the dependency-free baseline returns `ok`. Do not let an optional dependency fail liveness.
-- Declare response contracts with Pydantic schemas where the API shape matters. Validate external input at the boundary; do not rely on prompt wording or downstream provider behavior for stable rules. Make failure status and response shape explicit when a new route can fail.
+- Declare response contracts with Pydantic schemas where the API shape matters. Validate external input at the boundary; do not rely on prompt wording or downstream provider behavior for stable rules. When a new route can fail, raise `HTTPException` with an explicit status; `app/api/errors.py` gives every error the same shape. Never put internal details in `detail`.
 - Keep blocking calls out of async request paths. Initialize and close long-lived resources in lifespan; avoid hidden clients and side effects at module import.
 - Preserve request ID propagation through `attach_request_id`. Treat inbound headers and logs as untrusted input; do not log secrets, raw prompts, model responses, or sensitive payloads.
 
