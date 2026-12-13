@@ -1,3 +1,9 @@
+## v0.2.0 (2026-12-14)
+
+### Feat
+
+- **copier**: generate a named project from the template
+
 ## v0.1.0 (2026-12-14)
 
 ### Feat

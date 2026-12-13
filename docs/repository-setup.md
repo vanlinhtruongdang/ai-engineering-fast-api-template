@@ -2,9 +2,22 @@
 
 GitHub does not copy rulesets or security settings to a new repository. The workflow files only run checks; the settings below make those checks mandatory.
 
+## First commit
+
+Run this in the generated project, then push both branches to a new GitHub repository:
+
+```bash
+git init -b main
+uv sync --locked
+uv run pre-commit install
+git add -A
+git commit -m "chore: create project from template"
+git branch dev
+```
+
 ## Branch ruleset
 
-Create the `dev` branch, then add a branch ruleset under **Settings > Rules > Rulesets**. Set it to **Active** and target `main` and `dev`.
+Add a branch ruleset under **Settings > Rules > Rulesets**. Set it to **Active** and target `main` and `dev`.
 
 | Rule | Value |
 | --- | --- |
@@ -29,12 +42,16 @@ Under **Settings > Advanced Security**, enable:
 
 Dependabot reads [`dependabot.yml`](../.github/dependabot.yml) from the default branch, so changes to it take effect only after promotion to `main`. If you also enable Dependabot security updates, their pull requests target `main` and fail the `dev`-only check. Apply the same update on a branch from `dev` and promote it as usual; Dependabot closes its pull request once `main` contains the fix.
 
-## Files to change
+## License
 
-| File | Change |
-| --- | --- |
-| [`LICENSE`](../LICENSE) | Keep the MIT notice for template code. Choose the license for your own code. |
-| [`.github/CODEOWNERS`](../.github/CODEOWNERS) | Replace the owner |
-| [`pyproject.toml`](../pyproject.toml) | Name, description, authors and license, then run `uv lock` and commit `uv.lock`; CI rejects a stale lockfile |
-| [`CHANGELOG.md`](../CHANGELOG.md) | Empty it and set your first version in `pyproject.toml` and `app/core/config.py`. Otherwise the [release workflow](../.github/workflows/release.yml) publishes the template's latest version from your repository. |
-| [`.gitnexusrc`](../.gitnexusrc) | Index alias; see the [GitNexus guidelines](../.agents/gitnexus-guidelines.md) |
+The [`LICENSE`](../LICENSE) keeps the MIT notice of the template, which must stay with the template code. Choose the license for your own code, and set `license` in [`pyproject.toml`](../pyproject.toml) to match.
+
+## Take over template updates
+
+Commit your work, then run this in the project:
+
+```bash
+uvx copier update --trust
+```
+
+Copier applies the changes between the template release in `.copier-answers.yml` and the latest one, and keeps your own changes. Where both changed the same lines, it leaves conflict markers to resolve. Review the result on a branch, run `scripts/verify.sh`, and open a pull request into `dev`.

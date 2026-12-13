@@ -11,7 +11,7 @@ This directory is the repository's coding and writing harness. It gives an agent
 - `app/agents/`, `app/pipelines/`, `app/db/`, `app/models/`, `app/repositories/`, `app/common/`, and `app/utils/` are empty extension packages. Their names do not promise a database, agent runtime, model provider, or workflow engine.
 - `pyproject.toml`, `scripts/verify.sh`, `scripts/test-suite.sh`, and `.github/workflows/ci.yml` define the actual quality gates. `uv.lock` pins the current Python dependency resolution.
 
-Read [the architecture guide](../docs/fastapi-template-architecture.md) for the application boundary. Confirm behavior in source and tests before describing it as a guarantee.
+Read [the architecture guide](../docs/architecture.md) for the application boundary. Confirm behavior in source and tests before describing it as a guarantee.
 
 ## Guide map
 
