@@ -27,7 +27,7 @@ To contribute, install the Git hooks as described in [CONTRIBUTING.md](CONTRIBUT
 | --- | --- |
 | HTTP | FastAPI application factory, versioned router, OpenAPI and Scalar in development |
 | MCP | Official SDK v2, opt-in Streamable HTTP at `/mcp/` with bearer/Host/Origin protection, independent stdio, shared health and metadata services |
-| Operations | Root liveness and readiness endpoints, request ID middleware, CORS configuration |
+| Operations | Root liveness and readiness endpoints, request IDs in responses and log lines, CORS configuration |
 | Configuration | Pydantic Settings loaded from `ENV_FILE` or `.env.dev`, with environment variable overrides |
 | Logging | Console and rotating file handlers shared with Uvicorn; JSON format (with `extra` fields and tracebacks) can be enabled through settings |
 | Delivery | Locked Python dependencies, Dockerfile, development/staging/production Compose files, CI quality and image build jobs |
@@ -97,7 +97,7 @@ team-controlled internal clients; external-client OAuth is a separate integratio
 
 ## Configuration and deployment
 
-[`app/core/config.py`](app/core/config.py) defines defaults and supported environment variables. `ENV_FILE` selects an environment file and defaults to `.env.dev`. [`.env.example`](.env.example), [`.env.dev`](.env.dev), [`.env.staging`](.env.staging) and [`.env.production`](.env.production) are versioned templates with all supported setting names, defaults and explicit placeholders. The three Compose files select `.env.dev`, `.env.staging`, and `.env.production` respectively.
+[`app/core/config.py`](app/core/config.py) defines defaults and supported environment variables. `ENV_FILE` selects an environment file and defaults to `.env.dev`. [`.env.example`](.env.example), [`.env.dev`](.env.dev), [`.env.staging`](.env.staging) and [`.env.production`](.env.production) are versioned templates with all supported setting names, defaults and explicit placeholders. Only `APP_VERSION` is left out, because its default follows `pyproject.toml`. The three Compose files select `.env.dev`, `.env.staging`, and `.env.production` respectively.
 
 Production mode rejects `CORS_ALLOW_ORIGINS=*`. Set explicit trusted origins, review `DOCS_ENABLED`, and disable `SERVER_RELOAD` for deployments. The image entry point, `python -m app.main`, reads `SERVER_HOST`, `SERVER_PORT` and `SERVER_RELOAD`; the image defaults reload to off and the staging/production templates keep it off. Compose port mappings and healthchecks follow `SERVER_PORT`. Store secrets through the deployment environment; tracked example or environment files must not contain real credentials.
 

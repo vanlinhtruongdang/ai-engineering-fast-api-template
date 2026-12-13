@@ -57,7 +57,6 @@ def create_app() -> FastAPI:
     )
     app.state.request_id_header = settings.request_id_header
     app.state.mcp_server = None
-    app.middleware("http")(attach_request_id)
 
     app.add_middleware(
         CORSMiddleware,
@@ -68,6 +67,8 @@ def create_app() -> FastAPI:
         expose_headers=_parse_cors_values(settings.cors_expose_headers),
         max_age=settings.cors_max_age,
     )
+    # Added last, so it also covers the preflight requests that the CORS middleware answers itself.
+    app.middleware("http")(attach_request_id)
 
     app.include_router(api_router, prefix=settings.api_prefix)
 

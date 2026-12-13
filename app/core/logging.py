@@ -6,6 +6,7 @@ from pathlib import Path
 import colorlog
 
 from app.core.config import get_logging_settings
+from app.core.request_context import request_id_context
 
 _LOGGING_CONFIGURED = False
 _STANDARD = {*vars(logging.makeLogRecord({})), "message", "asctime", "color_message"}
@@ -29,6 +30,14 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry, default=str)
 
 
+def add_request_id(record: logging.LogRecord) -> bool:
+    """Add the current request ID to a record; records written outside a request stay unchanged."""
+
+    if request_id := request_id_context.get():
+        record.request_id = request_id
+    return True
+
+
 def configure_logging() -> None:
     global _LOGGING_CONFIGURED
 
@@ -46,8 +55,9 @@ def configure_logging() -> None:
         logging.getLogger(name).setLevel(logging.WARNING)
 
     console_formatter: logging.Formatter = colorlog.ColoredFormatter(
-        "%(log_color)s%(levelname)s%(reset)s | %(asctime)s | %(name)s | %(message)s",
+        "%(log_color)s%(levelname)s%(reset)s | %(asctime)s | %(name)s | %(request_id)s | %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
+        defaults={"request_id": "-"},
         log_colors={
             "DEBUG": "cyan",
             "INFO": "green",
@@ -60,14 +70,16 @@ def configure_logging() -> None:
         console_formatter = JsonFormatter()
 
     file_formatter: logging.Formatter = logging.Formatter(
-        "%(levelname)s | %(asctime)s | %(name)s | %(message)s",
+        "%(levelname)s | %(asctime)s | %(name)s | %(request_id)s | %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
+        defaults={"request_id": "-"},
     )
     if settings.json_logs:
         file_formatter = JsonFormatter()
 
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(console_formatter)
+    console_handler.addFilter(add_request_id)
     root.addHandler(console_handler)
 
     rotating_file = RotatingFileHandler(
@@ -77,9 +89,10 @@ def configure_logging() -> None:
         encoding="utf-8",
     )
     rotating_file.setFormatter(file_formatter)
+    rotating_file.addFilter(add_request_id)
     root.addHandler(rotating_file)
 
     _LOGGING_CONFIGURED = True
 
 
-__all__ = ["configure_logging"]
+__all__ = ["add_request_id", "configure_logging"]
