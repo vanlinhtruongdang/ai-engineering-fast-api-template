@@ -18,6 +18,8 @@ from app.core.config import get_mcp_settings
 from app.schemas.health import HealthResponse
 from app.schemas.info import SystemInfoResponse
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
 
 async def show_capabilities(client: Client) -> int:
     print(f"Protocol: {client.protocol_version}")
@@ -47,7 +49,7 @@ async def main() -> int:
             parameters = StdioServerParameters(
                 command=sys.executable,
                 args=["-m", "app.mcp"],
-                cwd=Path(__file__).resolve().parents[1],
+                cwd=PROJECT_ROOT,
                 env=dict(os.environ),
             )
             async with Client(parameters, read_timeout_seconds=10) as client:

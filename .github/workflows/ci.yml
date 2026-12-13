@@ -26,14 +26,15 @@ jobs:
           PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           PR_HEAD_REF: ${{ github.head_ref }}
         run: test "$PR_HEAD_REPO" = "$GITHUB_REPOSITORY" && test "$PR_HEAD_REF" = dev
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Commit message and secret checks read the history.
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@v6
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
       - run: uv sync --locked --all-groups
@@ -47,6 +48,12 @@ jobs:
         run: uv run pre-commit run --all-files --show-diff-on-failure
       - name: Scan history for secrets
         run: uv run pre-commit run gitleaks-history --hook-stage manual
+      - name: Check local Markdown links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # External sites fail for reasons a pull request cannot fix, so only local links are checked.
+          # .agents/skills is installed per machine and ignored by Git.
+          args: --offline --include-fragments --hidden --no-progress --exclude '/\.agents/skills/' --exclude-path .venv .
       - run: scripts/verify.sh
       - name: Test on Python 3.13
         env:
@@ -56,9 +63,17 @@ jobs:
   container:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          push: false
+          load: true
+          tags: fastapi-template:ci
+      - name: Smoke test
+        run: |
+          docker run --detach --name app --publish 1114:1114 fastapi-template:ci
+          curl --fail --silent --show-error --retry 15 --retry-delay 2 --retry-all-errors http://localhost:1114/health \
+            || { docker logs app; exit 1; }

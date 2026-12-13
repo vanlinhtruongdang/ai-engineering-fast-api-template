@@ -16,6 +16,8 @@ Create the `dev` branch, then add a branch ruleset under **Settings > Rules > Ru
 
 The required check names are the job names in [`ci.yml`](../.github/workflows/ci.yml). Renaming a job, or adding a matrix to it, changes the name that GitHub reports, and pull requests then wait for a check that never arrives. Update the ruleset in the same change.
 
+Leave the jobs in [`security.yml`](../.github/workflows/security.yml) out of the ruleset. They scan for known vulnerabilities every week and when a pull request changes `uv.lock`, the `Dockerfile` or the workflow. A new advisory can fail them without a change in the repository, and it should not block unrelated work. A pull request that skips the workflow would also wait forever for a required check.
+
 Allow merge commits under **Settings > General > Pull Requests**. The `dev` to `main` promotion relies on them to keep both branches on the same history.
 
 ## Security settings
