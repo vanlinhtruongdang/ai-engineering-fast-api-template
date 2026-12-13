@@ -95,9 +95,9 @@ exclude = [
 [tool.ty.rules]
 invalid-argument-type = "error"
 invalid-assignment = "error"
-invalid-return-type = "error"
+invalid-explicit-return = "error"
 possibly-unresolved-reference = "error"
-unresolved-import = "error"
+import-not-found = "error"
 
 [tool.ty.terminal]
 output-format = "full"
