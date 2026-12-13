@@ -56,11 +56,18 @@ select = [
     "RUF",
     "ANN",
     "ARG",
+    "ASYNC",
+    "DTZ",
     "FAST",
+    "G",
+    "LOG",
     "PERF",
     "PT",
+    "PTH",
     "RET",
     "S",
+    "T20",
+    "TID",
 ]
 ignore = []
 fixable = ["ALL"]
@@ -78,6 +85,8 @@ known-first-party = [
 "tests/**/*.py" = ["S101"]
 # Uvicorn must bind all interfaces when the container publishes the service port.
 "app/core/config.py" = ["S104"]
+# Command-line examples report to the terminal.
+"examples/**/*.py" = ["T20"]
 
 [tool.ruff.format]
 quote-style = "double"
