@@ -94,6 +94,7 @@ async def test_unexpected_error_is_logged_and_hidden(client: AsyncClient, caplog
         response = await client.get("/crash")
 
     assert response.status_code == 500
+    assert response.headers["Content-Type"] == "application/problem+json"
     assert response.json() == {
         "type": "about:blank",
         "title": "Internal Server Error",

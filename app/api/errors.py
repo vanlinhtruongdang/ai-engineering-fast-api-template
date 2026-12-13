@@ -55,7 +55,7 @@ async def _handle_http_exception(request: Request, exc: HTTPException) -> Respon
 
 
 async def _handle_validation_error(request: Request, exc: RequestValidationError) -> Response:
-    # The rejected input stays out of the response because it can hold credentials or personal data.
+    # "input" and "ctx" stay out of the response because they can hold credentials or personal data.
     errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exc.errors()]
     return _problem(request, 422, detail="The request is not valid.", errors=errors)
 
@@ -72,7 +72,7 @@ async def _handle_unexpected_error(
 
 
 def add_error_handling(app: FastAPI) -> None:
-    """Return every API error as problem details. Call before adding the CORS and request ID middleware."""
+    """Return every REST error as problem details. Call before adding the CORS and request ID middleware."""
 
     app.exception_handler(HTTPException)(_handle_http_exception)
     app.exception_handler(RequestValidationError)(_handle_validation_error)

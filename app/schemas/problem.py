@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class ProblemDetails(BaseModel):
-    """Error body for every failed request, as defined by RFC 9457 (which replaces RFC 7807)."""
+    """Error body for every failed REST request, as defined by RFC 9457 (which replaces RFC 7807)."""
 
     type: str = Field(default="about:blank", description="URI that identifies the problem type.")
     title: str = Field(description="Short summary of the problem type.")

@@ -35,7 +35,7 @@ The application factory loads settings, configures middleware, and mounts the ve
 
 ## Error responses
 
-Every failed API request returns `application/problem+json` as defined by [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), the successor of RFC 7807:
+Every failed REST request returns `application/problem+json` as defined by [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), the successor of RFC 7807:
 
 ```json
 {
@@ -48,9 +48,9 @@ Every failed API request returns `application/problem+json` as defined by [RFC 9
 ```
 
 - Raise `HTTPException(status_code, detail=...)` in an endpoint. Text goes into `detail`; a list or an object goes into `errors`.
-- A request that fails validation returns 422 and lists `type`, `loc` and `msg` for each invalid field in `errors`. The rejected values are left out because they can hold credentials or personal data.
+- A request that fails validation returns 422 and lists `type`, `loc` and `msg` for each invalid field in `errors`. The `input` and `ctx` values that FastAPI returns by default are left out because they can hold credentials or personal data. A message or location can still name an object key or a union tag from the request.
 - Any other exception returns 500 with a fixed message. The log holds the traceback under the same `request_id`. The exception does not reach the server, so a test client sees the 500 response instead of the exception.
-- Responses from the MCP endpoint keep the format of its protocol, including the 401 of the bearer check. Only an unhandled exception there returns the 500 above.
+- Responses from the MCP endpoint keep the format of its protocol, including the 401 of the bearer check. An unhandled exception there returns a plain text 500, and the server logs the traceback under the request ID.
 
 ## MCP boundary
 
