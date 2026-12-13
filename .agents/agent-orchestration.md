@@ -125,15 +125,15 @@ The [working checklist](workflow-checklist.md) records the checks before build a
 
 ## Pull request review loop
 
-Every L2–L3 pull request goes through this loop before it is handed to the user. The user has approved it as a standing rule, so the lead does not ask again before rounds 1–3, before pushing fixes to the branch under review, or before posting the round comments. Merging stays with the user.
+Every L2–L3 pull request goes through this loop before it is handed to the user. The user has approved it as a standing rule, so the lead does not ask again before rounds 1–3, before pushing fixes to the branch under review, or before posting the round comments. The first push, opening the pull request and merging still need the user's authorization.
 
-1. Open the pull request and confirm that its required checks pass. Start the two reviewers from the table above in parallel, with separate briefs and the same base and candidate commit.
+1. Open the authorized pull request and confirm that its required checks pass. Start the two reviewers from the table above in parallel, with separate briefs and the same base and candidate commit. If the user confirmed a combined L2 review, its single reviewer covers both focuses and its approval is enough.
 2. Verify each finding against the source or with a reproducible check, then decide: **fix**, **reject** with the reason, or **defer** with the impact, owner and target date. A P0 or P1 finding cannot be deferred.
 3. Commit and push the fixes, and confirm that the required checks pass.
 4. Post one comment on the pull request for the round, including a round without findings. Give the base and candidate commit and each reviewer's verdict, then one row per finding: severity, `path:line` and failure scenario, decision, how it was resolved and checked, and the fixing commit. Follow the attribution rule in the [Git conventions](git-conventions.md): name the review focus (contract or runtime), not the tool or model. Describe an unfixed vulnerability only through the private channel in [SECURITY.md](../SECURITY.md).
 5. If the round led to a fix, or a reviewer has not approved, start the next round with new delegates. Their briefs contain the previous findings, the decisions and the fix diff. Ask them to check the fixes, challenge rejected findings and report new problems in the changed code.
 
-Stop when both reviewers approve a candidate and no finding needs a fix, or after round 3. After round 3, list the open findings and any fix that no reviewer has rechecked in the last comment and in the handoff. A further round needs the user's confirmation.
+Stop when every assigned reviewer approves a candidate and no finding needs a fix, or after round 3. After round 3, list the open findings and any fix that no reviewer has rechecked in the last comment and in the handoff. A further round needs the user's confirmation.
 
 ## Workflows
 
