@@ -109,7 +109,7 @@ Apply these steps to every L3 workflow. Steps 2 and 3 also apply to reviews at e
 
 1. Before build, the lead identifies 2–4 scenarios with the largest consequences. For each, record the requirement ID or invariant, the triggering input or state, the expected outcome, and the verification command or procedure. Confirm the plan with the user before building. A Claude-, Codex- or GitHub Copilot-led plan may include an Antigravity delegate before build for one bounded question about specifications, fixtures, tables or diagrams.
 2. After build and lead verification, give both reviewers the same base, candidate commit, acceptance cases and available test results. Launch both in parallel. Each receives its assigned focus and submits findings independently before reading the other review. The two reviews count as one round.
-3. The lead groups duplicate findings by failure scenario and resolves disagreements with the owning requirement or a reproducible check. A merge candidate needs both reviews and evidence that all P0/P1 findings are closed on that candidate. If a fix changes a reviewed risk path, the next round of the [pull request review loop](#pull-request-review-loop) rechecks that path on the new candidate. Record the impact, owner and target date of any deferred P2. Keep regression tests for verified defects where they can catch recurrence.
+3. The lead groups duplicate findings by failure scenario and resolves disagreements with the owning requirement or a reproducible check. A merge candidate needs both reviews and evidence that all P0/P1 findings are closed on that candidate. If a fix changes a reviewed risk path, the next round of the [pull request review loop](#pull-request-review-loop) rechecks that path on the new candidate. Keep regression tests for verified defects where they can catch recurrence.
 
 | Lead provider | Contract review | Runtime review |
 | --- | --- | --- |
@@ -127,13 +127,23 @@ The [working checklist](workflow-checklist.md) records the checks before build a
 
 Every pull request, at any level, goes through this loop before it is handed to the user. That includes Dependabot pull requests. The only exemption is the promotion from `dev` to `main`, because its changes were reviewed on their way into `dev`. The user has approved it as a standing rule, so the lead does not ask again before rounds 1–3, before pushing fixes to the branch under review, or before posting the round comments. The first push, opening the pull request and merging still need the user's authorization.
 
-1. Open the authorized pull request and confirm that its required checks pass. Start the two reviewers from the table above in parallel, with separate briefs and the same base and candidate commit.
-2. Verify each finding against the source or with a reproducible check, then decide: **fix**, **reject** with the reason, or **defer** with the impact, owner and target date. A P0 or P1 finding cannot be deferred.
+1. Open the authorized pull request and confirm that its required checks pass. Start the two reviewers from the table above in parallel, with separate briefs and the same base and candidate commit. Use `medium` effort at L0–L1 and `high` at L2–L3. Paste the review bar below into both briefs.
+2. Verify each finding against the source or with a reproducible check, then decide. Fix every confirmed P0 and P1. Lower the severity or reject a finding that does not meet the review bar. Fix a P2 only when the fix is small and makes nothing more complex; otherwise note it and move on.
 3. Commit and push the fixes, and confirm that the required checks pass.
 4. Post one comment on the pull request for the round, including a round without findings. Give the base and candidate commit and each reviewer's verdict, then one row per finding: severity, `path:line` and failure scenario, decision, how it was resolved and checked, and the fixing commit. Follow the attribution rule in the [Git conventions](git-conventions.md): name the review focus (contract or runtime), not the tool or model. Describe an unfixed vulnerability only through the private channel in [SECURITY.md](../SECURITY.md).
-5. If the round led to a fix, or a reviewer has not approved, start the next round with new delegates. Their briefs contain the previous findings, the decisions and the fix diff. Ask them to check the fixes, challenge rejected findings and report new problems in the changed code.
+5. Start another round only when a P0 or P1 was fixed, or was rejected without a reproducible check. Use a new delegate on the provider that reported it. The brief covers only that finding and its fix diff, not the rest of the pull request.
 
-Stop when both reviewers approve a candidate and no finding needs a fix, or after round 3. After round 3, list the open findings and any fix that no reviewer has rechecked in the last comment and in the handoff. A further round needs the user's confirmation. A change the user requests after the loop has ended starts a new loop for that change.
+One round is the normal case and three is the limit. Stop as soon as no P0 or P1 is open. After round 3, list what is still open in the last comment and in the handoff; a further round needs the user's confirmation. When the user requests another change after the loop has ended, review only that change, and only if it affects behavior, configuration or a risk flag. The lead checks a wording change alone.
+
+### Review bar
+
+The aim is to deliver a change that works, not to find something to say. Finding nothing is a good result.
+
+- **P0:** the change breaks the build, loses or leaks data, or opens a security hole. **P1:** the change does not do what was asked, or normal use gives a wrong result. Hostile input at a trust boundary counts as normal use. **P2:** a real but minor problem.
+- A P0 or P1 needs a reproduction, or the exact path from normal use to the harm. If a required check or another layer already stops the harm, it is at most P2.
+- Return `changes needed` only for a P0 or P1. Otherwise return `approve` and list any P2 as a note.
+- Report at most five findings, the most severe first. Leave out style, wording that misleads nobody, rare misuse, unrequested hardening and problems that the change did not cause. Mention a serious existing problem in one line without blocking on it.
+- Suggest the smallest fix. Do not propose a new option, abstraction, rule or document to cover a hypothetical case.
 
 ## Workflows
 
@@ -196,14 +206,14 @@ Role and phase: scout question | builder tests phase | builder implement phase, 
 Specification sections and requirement IDs (if any):
 Files you own (edit only these); files to read; files not to touch:
 Context pack: <current version, pasted unchanged; not for scouts>
-Review only: focus (contract | runtime), base and candidate commit, test results:
+Review only: focus (contract | runtime), base and candidate commit, test results, and the review bar pasted in full:
 Non-goals:
 Verification command:
 Attempt limit: 2 for this question, phase or slice, counting earlier briefs
 Return: the result format below
 ```
 
-A result fits in about 30 lines. Report changed files or findings with `path:line`, checks and results, requirement IDs done and deferred, and open issues or blockers. Keep transcripts and full file contents out of the handoff. For each review finding include severity, a concrete failure scenario, its consequence, and the evidence or verification gap. End a review with `approve` or `changes needed`.
+A result fits in about 30 lines. Report changed files or findings with `path:line`, checks and results, requirement IDs done and deferred, and open issues or blockers. Keep transcripts and full file contents out of the handoff. For each review finding include severity, a concrete failure scenario, its consequence, and the evidence or verification gap. End a review with `approve` or `changes needed`, following the [review bar](#review-bar).
 
 A subagent that has a brief skips the `AGENTS.md` startup reading. It reads only the guides and files the brief names, and it follows the `AGENTS.md` working rules.
 
