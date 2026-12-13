@@ -137,7 +137,7 @@ Stop when both reviewers approve a candidate and no finding needs a fix, or afte
 
 ## Workflows
 
-**Feature.** At L1, one agent follows the `lean-build` skill. At L2–L3:
+**Feature.** At L1, one agent derives the acceptance check and non-goals from the request, delivers the smallest end-to-end path through the layers that own the behavior, and stops when the check passes. At L2–L3:
 
 1. Identify the owning specification or contract, its requirement IDs and verification cases, and the code entry points ([evidence and scope](evidence-and-scope.md)). Use one scout per question if the search is broad.
 2. The lead defines the acceptance check, slices with owned files, tests named by case ID and open specification points, then writes the context pack. Run `gitnexus impact` here.
@@ -149,8 +149,8 @@ Stop when both reviewers approve a candidate and no finding needs a fix, or afte
 **Debug.**
 
 1. Reproduce with a failing command. Use a scout for long logs when needed.
-2. If the cause is known, follow the `surgical-patch` skill: one agent at L1, otherwise the builder.
-3. If the cause is unknown or intermittent, the lead investigates with the `investigate-first` skill at high effort and ranks hypotheses by evidence.
+2. If the cause is known, change the narrowest layer that owns the incorrect behavior and leave unrelated cleanup out: one agent at L1, otherwise the builder.
+3. If the cause is unknown or intermittent, the lead investigates at high effort and ranks hypotheses by evidence. Do not edit product code until one mechanism explains the evidence.
 4. After two rejected hypotheses, propose a second opinion from a different provider. Send the symptom, the evidence and the rejected hypotheses.
 5. Every fix comes with a regression test that fails before the fix and passes after it. When a builder fixes the bug, a tests-phase builder writes the regression test first.
 
@@ -158,7 +158,7 @@ Stop when both reviewers approve a candidate and no finding needs a fix, or afte
 
 1. Lock behavior first. If coverage is missing, `builder` tests phase writes characterization tests that pass on the current code before any structural edit.
 2. Run `gitnexus impact` upstream and inspect the callers. Use a scout if the search is broad.
-3. The lead plans ordered steps that each move one ownership boundary, following the `safe-refactor` skill.
+3. The lead plans ordered steps that each move one ownership boundary, keep every intermediate state testable, and exclude feature changes.
 4. The builder applies the steps using the confirmed level and effort. The lead verifies after each step.
 5. Ask the reviewers to compare behavior before and after. A public interface change makes the task L3.
 
