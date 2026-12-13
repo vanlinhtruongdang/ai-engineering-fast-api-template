@@ -8,7 +8,7 @@ These instructions apply to every file in this repository. `AGENTS.md` is the en
 2. Run `git status --short`. Record existing staged, unstaged, and untracked work; preserve anything outside the active task.
 3. Read the task-specific guides below. Inspect the current source, configuration, contracts, tests, and scripts that support the task before editing.
 4. State the change boundary and the smallest useful verification. If evidence conflicts, follow [`.agents/evidence-and-scope.md`](.agents/evidence-and-scope.md).
-5. State the workflow and level from [agent orchestration](.agents/agent-orchestration.md). At L2–L3, propose the team and wait for the user's confirmation before starting any subagent or cross-provider task.
+5. State the workflow and level from [agent orchestration](.agents/agent-orchestration.md). At L2–L3, propose the team and wait for the user's confirmation before starting any subagent or cross-provider task. Every pull request, at any level, except the promotion from `dev` to `main`, goes through the [pull request review loop](.agents/agent-orchestration.md#pull-request-review-loop), whose reviewers need no separate confirmation.
 
 A subagent working from an orchestration brief skips steps 1 and 3. It reads only the guides and files the brief names, and it still follows the working rules below.
 
@@ -33,6 +33,6 @@ A subagent working from an orchestration brief skips steps 1 and 3. It reads onl
 - Match verification to the change. `scripts/verify.sh` is the default Python quality gate; focused checks and test lanes are described in `.agents/`. Report what was actually run and any remaining limitation.
 - Before a commit, run `gitnexus detect_changes --repo fastapi_template --scope staged`; after a commit, refresh the index. Stage only task files and use the Git conventions guide for commit boundaries. Commit messages and pull requests carry no AI agent attribution (trailers, footers, tool or model names).
 - Never expose credentials or copy them into source, logs, fixtures, or documentation. Do not discard, format, stage, or rewrite unrelated work. Resolve exact targets before deleting or overwriting files.
-- Ask for explicit authorization before pushing, opening an external pull request, releasing, applying a destructive migration, or changing an external system. Local reading, editing, verification, and review do not require separate approval.
+- Ask for explicit authorization before pushing, opening an external pull request, releasing, applying a destructive migration, or changing an external system. The only standing exception is the [pull request review loop](.agents/agent-orchestration.md#pull-request-review-loop): on a pull request the user asked to open or review, push review fixes, post the round comments, and merge it into `dev` once the loop is complete and the required checks pass, without asking again. Local reading, editing, verification, and review do not require separate approval.
 
 If GitNexus or another required tool is unavailable, use source and test evidence where sufficient, say which check could not run, and do not claim a graph result you did not obtain.

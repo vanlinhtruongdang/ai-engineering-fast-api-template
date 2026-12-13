@@ -5,9 +5,9 @@ These are the baseline conventions for this template and for projects that retai
 ## Python and quality tools
 
 - Use Python `>=3.12,<3.14`, as declared in `pyproject.toml`; Ruff targets Python 3.12. Add type hints to public functions and data structures. Prefer direct, readable code and the standard library before a new dependency.
-- Install the locked development environment with `uv sync --locked`. Ruff and Ty are development dependencies, not runtime dependencies. Run `uv run ruff format --check`, `uv run ruff check`, and `uv run ty check` for Python changes; `scripts/verify.sh` also runs the default test lane.
+- Install the locked development environment with `uv sync --locked`. Ruff and Ty are development dependencies, not runtime dependencies. Run `uv run ruff format --check`, `uv run ruff check`, and `uv run ty check` for Python changes; `scripts/verify.sh` also runs the default test lane with the coverage threshold.
 - Activate this checkout with `source .venv/bin/activate` after syncing, especially when the terminal inherited `VIRTUAL_ENV` or `PATH` from another repository. Check the interpreter and imported `app` path before diagnosing environment-dependent failures; do not use `uv --active` to target another project's environment.
-- Follow the configured Ruff rule set and Ty error rules in `pyproject.toml`. The only current Ruff file exceptions cover pytest assertions and the container bind host. Do not silence a diagnostic without explaining a concrete false positive or boundary.
+- Follow the configured Ruff rule set and Ty error rules in `pyproject.toml`. The only current Ruff file exceptions cover pytest assertions, the container bind host and terminal output in `examples/`. Do not silence a diagnostic without explaining a concrete false positive or boundary.
 - Avoid expensive work at import time. Cache only stable computations at a boundary whose invalidation is understood. Optimize after measurement.
 
 ## Module ownership and request flow
@@ -16,6 +16,7 @@ These are the baseline conventions for this template and for projects that retai
 | --- | --- |
 | `app/main.py` | Importable `app` and local `python -m app.main` entry point |
 | `app/api/app.py` | App factory, lifespan, middleware, global probe routes, router mount, documentation exposure |
+| `app/api/errors.py` | Shared [error responses](../docs/fastapi-template-architecture.md#error-responses) and their OpenAPI entry |
 | `app/api/v1/router.py` and `endpoints/` | Versioned route composition, HTTP inputs and outputs |
 | `app/mcp/` | Explicit MCP adapters, HTTP bearer boundary and independent stdio entry point; see [MCP rules](mcp-guidelines.md) |
 | `app/api/dependencies.py` | Shared HTTP dependencies where FastAPI injection helps |
@@ -29,7 +30,7 @@ For a new endpoint, define the request/response contract, add a route under the 
 
 - Keep existing versioned paths under the configurable `API_PREFIX` (default `/api/v1`). Root `/health` and `/ready` are unversioned probes and excluded from OpenAPI. The current versioned health and system routes are in `app/api/v1/`.
 - `/health` is liveness. `/ready` must reflect enabled mandatory dependencies once a project adds them; the dependency-free baseline returns `ok`. Do not let an optional dependency fail liveness.
-- Declare response contracts with Pydantic schemas where the API shape matters. Validate external input at the boundary; do not rely on prompt wording or downstream provider behavior for stable rules. Make failure status and response shape explicit when a new route can fail.
+- Declare response contracts with Pydantic schemas where the API shape matters. Validate external input at the boundary; do not rely on prompt wording or downstream provider behavior for stable rules. When a new route can fail, raise `HTTPException` with an explicit status; `app/api/errors.py` gives every error the same shape. Never put internal details in `detail`.
 - Keep blocking calls out of async request paths. Initialize and close long-lived resources in lifespan; avoid hidden clients and side effects at module import.
 - Preserve request ID propagation through `attach_request_id`. Treat inbound headers and logs as untrusted input; do not log secrets, raw prompts, model responses, or sensitive payloads.
 

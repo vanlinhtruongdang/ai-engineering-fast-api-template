@@ -11,6 +11,8 @@ name = "fastapi-template"
 version = "0.1.0"
 description = "FastAPI template scaffold for backend APIs."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.14"
 authors = [{ name = "FastAPI Template Maintainers" }]
 dependencies = [
@@ -25,7 +27,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "commitizen>=4.20.1,<5.0",
     "httpx>=0.29.0,<1.0",
+    "pre-commit>=4.7.0,<5.0",
     "pytest>=8.3,<10.0",
     "pytest-asyncio>=1.5.0,<2.0",
     "pytest-cov>=7.0,<8.0",
@@ -52,11 +56,18 @@ select = [
     "RUF",
     "ANN",
     "ARG",
+    "ASYNC",
+    "DTZ",
     "FAST",
+    "G",
+    "LOG",
     "PERF",
     "PT",
+    "PTH",
     "RET",
     "S",
+    "T20",
+    "TID",
 ]
 ignore = []
 fixable = ["ALL"]
@@ -74,6 +85,8 @@ known-first-party = [
 "tests/**/*.py" = ["S101"]
 # Uvicorn must bind all interfaces when the container publishes the service port.
 "app/core/config.py" = ["S104"]
+# Command-line examples report to the terminal.
+"examples/**/*.py" = ["T20"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -103,6 +116,15 @@ import-not-found = "error"
 output-format = "full"
 error-on-warning = true
 
+[tool.commitizen]
+# Reads and writes the version in pyproject.toml and uv.lock.
+version_provider = "uv"
+version_files = ['app/core/config.py:default="\d+\.\d+\.\d+"']
+tag_format = "v$version"
+update_changelog_on_bump = true
+# Breaking changes raise the minor version until the project chooses to release 1.0.0.
+major_version_zero = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
@@ -127,4 +149,5 @@ source = ["app"]
 
 [tool.coverage.report]
 precision = 2
+fail_under = 90
 show_missing = true

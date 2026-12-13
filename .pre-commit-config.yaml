@@ -1,0 +1,74 @@
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  # Project tools run from uv.lock so hooks and CI always use the same versions.
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv lock
+        entry: uv lock --check
+        language: system
+        # A files filter would skip a commit that deletes uv.lock.
+        always_run: true
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ty
+        name: ty check
+        entry: uv run ty check
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
+      - id: commitizen
+        name: commitizen check
+        entry: uv run cz check --allow-abort --commit-msg-file
+        language: system
+        stages: [commit-msg]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+        # Vendored icons keep their upstream bytes.
+        exclude: ^assets/
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+      # The default hook only scans staged changes, so CI runs this one on the full history.
+      - id: gitleaks
+        alias: gitleaks-history
+        name: Detect hardcoded secrets in Git history
+        # Git omits merge diffs by default, which would hide a secret added while resolving a conflict.
+        entry: gitleaks git --redact --verbose --log-opts="--full-history -m HEAD"
+        # Without this, pre-commit skips the hook when no files are staged, as in CI.
+        always_run: true
+        stages: [manual]
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      # Checks workflows and Dependabot configuration for security problems.
+      - id: zizmor

@@ -1,74 +1,4 @@
 {
-  "cavecrew": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-commit": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-compress": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-discover": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-evidence-review": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-explore": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-help": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-learn": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-manage": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-optimize": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-review": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-setup": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "caveman-stats": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
   "docker-expert": {
     "skillPath": "skills/docker-expert/SKILL.md",
     "source": "sickn33/antigravity-awesome-skills",
@@ -178,11 +108,6 @@
     "sourceType": "github",
     "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
   },
-  "investigate-first": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
   "langchain-build-agent": {
     "skillPath": "skills/langchain-build-agent/SKILL.md",
     "source": "langchain-ai/langchain-skills",
@@ -200,21 +125,6 @@
     "source": "langfuse/skills",
     "sourceType": "github",
     "sourceUrl": "https://github.com/langfuse/skills.git"
-  },
-  "lean-build": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "megacave": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "migration": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
   },
   "pdf": {
     "pluginName": "document-skills",
@@ -296,37 +206,17 @@
     "sourceType": "github",
     "sourceUrl": "https://github.com/astral-sh/claude-code-plugins.git"
   },
-  "safe-refactor": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
-  "surgical-patch": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
   "ty": {
     "skillPath": "plugins/astral/skills/ty/SKILL.md",
     "source": "astral-sh/claude-code-plugins",
     "sourceType": "github",
     "sourceUrl": "https://github.com/astral-sh/claude-code-plugins.git"
   },
-  "ultracave": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
-  },
   "uv": {
     "skillPath": "plugins/astral/skills/uv/SKILL.md",
     "source": "astral-sh/claude-code-plugins",
     "sourceType": "github",
     "sourceUrl": "https://github.com/astral-sh/claude-code-plugins.git"
-  },
-  "verify-and-stop": {
-    "source": "juliusbrussee/caveman",
-    "sourceType": "github",
-    "sourceUrl": "https://github.com/juliusbrussee/caveman.git"
   },
   "xlsx": {
     "pluginName": "document-skills",

@@ -8,4 +8,4 @@ cd "$ROOT_DIR"
 uv run ruff format --check
 uv run ruff check
 uv run ty check
-scripts/test-suite.sh default
+scripts/test-report.sh default
