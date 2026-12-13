@@ -30,7 +30,7 @@ Use this sequence for implementation and final handoff. Subject-specific rules l
 
 ## Before merging L2–L3 work
 
-1. Give the two independent reviewers (on two other providers at L3) the same base, candidate commit, acceptance cases and test results, with one reviewing the contract and one reviewing runtime behavior or its verification cases.
+1. Run the [pull request review loop](agent-orchestration.md#pull-request-review-loop), up to three rounds with one pull request comment per round. Give the two independent reviewers, on two providers other than the lead, the same base, candidate commit, acceptance cases and test results, with one reviewing the contract and one reviewing runtime behavior or its verification cases.
 2. Confirm both reviews are in, P0/P1 closure is verified on the merge candidate, and affected risk paths were rechecked after fixes. Record the impact, owner and target date for deferred P2 findings. See [L3 planning and review](agent-orchestration.md#l3-planning-and-review).
 
 For container changes, preserve non-root runtime, avoid baking secrets into images, and review the affected development, staging, and production Compose files. Add an environment-specific value only when the runtime contract needs it.

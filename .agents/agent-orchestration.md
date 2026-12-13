@@ -14,7 +14,7 @@ Use this guide to choose a workflow, level, model and effort for Claude Code, Co
 1. Triage every task: pick the workflow and level below, and state them in one line before working.
 2. L0–L1: work as one agent. Start no subagent.
 3. L2–L3: split the work as described in [Decomposition](#decomposition), write a team proposal and wait for the user's confirmation before starting any subagent or cross-provider task. The user may change models, effort or stages.
-4. Ask again before using GPT-6 Astra or Claude Fable, before escalating a model, before a second review round, and before any stage the confirmed proposal did not include.
+4. Ask again before using GPT-6 Astra or Claude Fable, before escalating a model, before a review round beyond the three in the [pull request review loop](#pull-request-review-loop), and before any stage the confirmed proposal did not include.
 5. Subagents never start other agents.
 
 ```text
@@ -38,20 +38,20 @@ Confirmation points: <...>
 | ----- | -------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
 | L0    | Typo, link, one-line configuration or wording            | One agent at low effort                                                     | None                                     |
 | L1    | One to three files, known cause, existing tests cover it | One agent at medium effort                                                  | The agent runs the checks                |
-| L2    | Several files or one layer boundary, new tests needed    | Lead, builder (tests phase, then implement phase), reviewers from the same provider by default | Parallel contract and runtime `reviewer`s from the same provider by default |
+| L2    | Several files or one layer boundary, new tests needed    | Lead and builder (tests phase, then implement phase)                        | Two independent reviewers on different providers, neither the lead provider |
 | L3    | Any risk flag below                                      | Lead and builder (tests phase, then implement phase) at high effort, confirmed plan before building | Two independent reviewers on different providers, neither the lead provider |
 
 Risk flags put a task at L3: migrations or DDL, authentication or authorization (including MCP authentication), a public API or wire contract, durable writes that rely on locks, receipts or idempotency, data deletion, edits to the project's normative design or contract documents, and agent prompts that ship to users.
 
 ## Roles, models and effort
 
-Use the lead provider's column where available. Read the L2 entries as lead → builder → reviewer and the L3 entries as lead → builder. GitHub Copilot uses the selected session model only when no higher-priority subagent override applies. When the confirmed plan specifies a model, select it explicitly at invocation or through T3, with an effort supported by that model; this guide does not set a fixed Copilot model recommendation.
+Use the lead provider's column where available. Read the L2 and L3 entries as lead → builder; the [review table](#l3-planning-and-review) sets the reviewers for both levels. GitHub Copilot uses the selected session model only when no higher-priority subagent override applies. When the confirmed plan specifies a model, select it explicitly at invocation or through T3, with an effort supported by that model; this guide does not set a fixed Copilot model recommendation.
 
 | Level | Claude Code | Codex | Antigravity |
 | --- | --- | --- | --- |
 | L0 | Sonnet 5.5 `low` | `gpt-6.1-terra` `low` | `gemini-4-hydrogen` `low` |
 | L1 | Sonnet 5.5 `medium` | `gpt-6.1-terra` `medium` | `gemini-4-hydrogen` `medium` |
-| L2 | Opus 5.5 `medium` → Sonnet 5.5 `medium` → Opus 5.5 `high` | `gpt-6.1-sol` `medium` → `gpt-6.1-terra` `medium` → `gpt-6.1-sol` `high` | `gemini-4-argon` `medium` → `gemini-4-neon` `medium` → `gemini-4-argon` `high` |
+| L2 | Opus 5.5 `medium` → Sonnet 5.5 `medium` | `gpt-6.1-sol` `medium` → `gpt-6.1-terra` `medium` | `gemini-4-argon` `medium` → `gemini-4-neon` `medium` |
 | L3 | Opus 5.5 `high` → Sonnet 5.5 `high` | `gpt-6.2-sol` `high` → `gpt-6.1-terra` `high` | `gemini-4-argon` `high` → `gemini-4-neon` `high` |
 
 Use `scout` when the task needs a broad search of code or specifications, or when verification output is too long to read. Use Haiku 5.5, `gpt-6-luna` or `gemini-4-hydrogen` at `low` on the lead provider; for Copilot, use the selected model at `low` `reasoning_effort` when supported. The scout returns source locations and evidence to read. The builder writes the tests or implements one slice of the confirmed plan, using the builder model for its level in both phases. The lead owns the context pack, plan, integration, verification and handoff.
@@ -83,7 +83,7 @@ Other workflows use their own evidence instead of a failing test. In a refactor,
 
 **Slices.** A task has at most three implement slices. Each slice owns a disjoint set of files, and its brief names the tests it must pass. Tests that span slices run after the last slice. Record decisions that cross slices in the pack before building. Run slices one at a time in dependency order. After each slice, the lead checks that its diff stays within its owned files and leaves the accepted tests and fixtures unchanged, then verifies it before the next slice starts. Run slices in parallel only when they share no file and do not depend on each other, the accepted tests are committed on the task branch before the worktrees are created, and the lead merges the slices and runs the full verification before review. If a task needs more than three slices, split it into separate tasks.
 
-**Reviews.** Contract and runtime reviews run in parallel at L2 on the lead provider and at L3 on two other providers. Steps 2 and 3 of [L3 planning and review](#l3-planning-and-review) apply at both levels. A combined review by one reviewer is allowed only at L2, and only when the user confirms it. Reviewers check the pack decisions relevant to their focus against the source, and a wrong decision is a finding. They spend the rest of their effort on test intent, file ownership and the integrated candidate.
+**Reviews.** Contract and runtime reviews run in parallel on two providers other than the lead, at L2 and L3. Steps 2 and 3 of [L3 planning and review](#l3-planning-and-review) apply at both levels, and the [pull request review loop](#pull-request-review-loop) repeats them. A combined review by one reviewer is allowed only at L2, and only when the user confirms it. Reviewers check the pack decisions relevant to their focus against the source, and a wrong decision is a finding. They spend the rest of their effort on test intent, file ownership and the integrated candidate.
 
 **Lead verification.** Treat a subagent claim without `path:line` or command output as unverified. Before acting on a claim, open the cited line or rerun the command.
 
@@ -101,15 +101,15 @@ When a provider is out of quota or unavailable, prefer the same model on another
 
 If a stage already uses a later provider, consider the other candidates in order; do not retry an exhausted provider. Check the current environment's catalog for the exact model ID and supported effort, and check allowance where possible. Model IDs may differ between providers. A catalog entry does not prove that the account can run it. Do not substitute `auto` or a different model as an equivalent.
 
-Report the blocked stage, reason, candidate provider, model, effort and any quota or cost uncertainty. Ask the user to confirm before switching providers, even if the fallback was included in the original plan. A cross-provider fallback changes the default L2 team and needs that confirmation. For L3, keep the reviewers independent, on different providers and distinct from the lead provider; if the candidate conflicts with another reviewer, propose a revised pair. If no pair meets those conditions, stop and ask rather than treating an incomplete review as complete. A different model also requires an explicit plan change and approval.
+Report the blocked stage, reason, candidate provider, model, effort and any quota or cost uncertainty. Ask the user to confirm before switching providers, even if the fallback was included in the original plan. Keep the reviewers independent, on different providers and distinct from the lead provider; if the candidate conflicts with another reviewer, propose a revised pair. If no pair meets those conditions, stop and ask rather than treating an incomplete review as complete. A different model also requires an explicit plan change and approval.
 
 ## L3 planning and review
 
-Apply these steps to every L3 workflow. Steps 2 and 3 also apply to the parallel L2 reviews on the lead provider.
+Apply these steps to every L3 workflow. Steps 2 and 3 also apply to L2 reviews.
 
 1. Before build, the lead identifies 2–4 scenarios with the largest consequences. For each, record the requirement ID or invariant, the triggering input or state, the expected outcome, and the verification command or procedure. Confirm the plan with the user before building. A Claude-, Codex- or GitHub Copilot-led plan may include an Antigravity delegate before build for one bounded question about specifications, fixtures, tables or diagrams.
 2. After build and lead verification, give both reviewers the same base, candidate commit, acceptance cases and available test results. Launch both in parallel. Each receives its assigned focus and submits findings independently before reading the other review. The two reviews count as one round.
-3. The lead groups duplicate findings by failure scenario and resolves disagreements with the owning requirement or a reproducible check. A merge candidate needs both reviews and evidence that all P0/P1 findings are closed on that candidate. If a fix changes a reviewed risk path, obtain confirmation for a follow-up and have the assigned reviewer recheck that path on the new candidate. Record the impact, owner and target date of any deferred P2. Keep regression tests for verified defects where they can catch recurrence.
+3. The lead groups duplicate findings by failure scenario and resolves disagreements with the owning requirement or a reproducible check. A merge candidate needs both reviews and evidence that all P0/P1 findings are closed on that candidate. If a fix changes a reviewed risk path, the next round of the [pull request review loop](#pull-request-review-loop) rechecks that path on the new candidate. Record the impact, owner and target date of any deferred P2. Keep regression tests for verified defects where they can catch recurrence.
 
 | Lead provider | Contract review | Runtime review |
 | --- | --- | --- |
@@ -121,7 +121,19 @@ Apply these steps to every L3 workflow. Steps 2 and 3 also apply to the parallel
 - **Contract review** checks the owning specification, applicability, invariants, fixtures and expected outcomes. The reviewer looks for a consequential case the plan missed. For a spec change, check consistency with the higher design layers.
 - **Runtime review** traces the affected entry point to the final persisted state or response. Check relevant failure paths such as authorization, retry, rollback and concurrency. For a specification-only change, check whether the verification cases can establish the expected behavior and state any runtime limits.
 
-For L2, two reviewers on the lead provider take the contract and runtime focus in parallel. The [working checklist](workflow-checklist.md) records the checks before build and merge.
+The [working checklist](workflow-checklist.md) records the checks before build and merge.
+
+## Pull request review loop
+
+Every L2–L3 pull request goes through this loop before it is handed to the user. The user has approved it as a standing rule, so the lead does not ask again before rounds 1–3, before pushing fixes to the branch under review, or before posting the round comments. Merging stays with the user.
+
+1. Open the pull request and confirm that its required checks pass. Start the two reviewers from the table above in parallel, with separate briefs and the same base and candidate commit.
+2. Verify each finding against the source or with a reproducible check, then decide: **fix**, **reject** with the reason, or **defer** with the impact, owner and target date. A P0 or P1 finding cannot be deferred.
+3. Commit and push the fixes, and confirm that the required checks pass.
+4. Post one comment on the pull request for the round, including a round without findings. Give the base and candidate commit and each reviewer's verdict, then one row per finding: severity, `path:line` and failure scenario, decision, how it was resolved and checked, and the fixing commit. Follow the attribution rule in the [Git conventions](git-conventions.md): name the review focus (contract or runtime), not the tool or model. Describe an unfixed vulnerability only through the private channel in [SECURITY.md](../SECURITY.md).
+5. If the round led to a fix, or a reviewer has not approved, start the next round with new delegates. Their briefs contain the previous findings, the decisions and the fix diff. Ask them to check the fixes, challenge rejected findings and report new problems in the changed code.
+
+Stop when both reviewers approve a candidate and no finding needs a fix, or after round 3. After round 3, list the open findings and any fix that no reviewer has rechecked in the last comment and in the handoff. A further round needs the user's confirmation.
 
 ## Workflows
 
@@ -215,5 +227,5 @@ For same-provider roles, use the native subagent when the host can run the confi
 ## Stop-loss and measurement
 
 - Each question, phase or slice gets at most two attempts, counted across revised briefs and replacement agents. A stop for a test the lead confirms was wrong does not count. After the second failure, stop and propose the next step to the user. Consider higher effort first, then a stronger model, then a different provider.
-- Hold at most two review rounds. Never resend the same brief to the same delegate.
+- Hold at most three review rounds, as described in the [pull request review loop](#pull-request-review-loop). Never resend the same brief to the same delegate.
 - An L2–L3 handoff reports the workflow, level, provider, model and effort for each stage, attempts, review rounds and outcome. For L3, record when each verified P0/P1 was found, what each review added, and elapsed time. Use evidence from regular work to revisit the defaults after about 20 tasks.
