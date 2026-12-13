@@ -27,7 +27,7 @@ To contribute, install the Git hooks as described in [CONTRIBUTING.md](CONTRIBUT
 | --- | --- |
 | HTTP | FastAPI application factory, versioned router, OpenAPI and Scalar in development |
 | MCP | Official SDK v2, opt-in Streamable HTTP at `/mcp/` with bearer/Host/Origin protection, independent stdio, shared health and metadata services |
-| Operations | Root liveness and readiness endpoints, request ID middleware, CORS configuration |
+| Operations | Root liveness and readiness endpoints, request IDs in responses and log lines, CORS configuration |
 | Configuration | Pydantic Settings loaded from `ENV_FILE` or `.env.dev`, with environment variable overrides |
 | Logging | Console and rotating file handlers shared with Uvicorn; JSON format (with `extra` fields and tracebacks) can be enabled through settings |
 | Delivery | Locked Python dependencies, Dockerfile, development/staging/production Compose files, CI quality and image build jobs |
