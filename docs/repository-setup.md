@@ -36,4 +36,5 @@ Dependabot reads [`dependabot.yml`](../.github/dependabot.yml) from the default 
 | [`LICENSE`](../LICENSE) | Keep the MIT notice for template code. Choose the license for your own code. |
 | [`.github/CODEOWNERS`](../.github/CODEOWNERS) | Replace the owner |
 | [`pyproject.toml`](../pyproject.toml) | Name, description, authors and license, then run `uv lock` and commit `uv.lock`; CI rejects a stale lockfile |
+| [`CHANGELOG.md`](../CHANGELOG.md) | Empty it and set your first version in `pyproject.toml` and `app/core/config.py`. Otherwise the [release workflow](../.github/workflows/release.yml) publishes the template's latest version from your repository. |
 | [`.gitnexusrc`](../.gitnexusrc) | Index alias; see the [GitNexus guidelines](../.agents/gitnexus-guidelines.md) |

@@ -73,7 +73,7 @@ async def test_system_info_root() -> None:
     assert response.json() == {
         "status": "ok",
         "name": "FastAPI Template",
-        "version": "0.1.0",
+        "version": app.version,
         "environment": "development",
     }
 

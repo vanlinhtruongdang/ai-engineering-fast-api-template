@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    # A repository created from this template starts with a push that creates main.
+    if: ${{ !github.event.created }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Release the newest changelog section
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(sed -n '/^## v/{s/^## \(v[^ ]*\).*/\1/p;q}' CHANGELOG.md)
+          if [ -z "$tag" ] || gh release view "$tag" > /dev/null 2>&1; then
+            echo "Nothing to release."
+            exit 0
+          fi
+          awk '/^## /{section++; next} section == 1' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"

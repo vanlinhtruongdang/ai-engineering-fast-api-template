@@ -30,7 +30,7 @@ To contribute, install the Git hooks as described in [CONTRIBUTING.md](CONTRIBUT
 | Operations | Root liveness and readiness endpoints, request IDs in responses and log lines, CORS configuration |
 | Configuration | Pydantic Settings loaded from `ENV_FILE` or `.env.dev`, with environment variable overrides |
 | Logging | Console and rotating file handlers shared with Uvicorn; JSON format (with `extra` fields and tracebacks) can be enabled through settings |
-| Delivery | Locked Python dependencies, Dockerfile, development/staging/production Compose files, CI quality and image build jobs |
+| Delivery | Locked Python dependencies, Dockerfile, development/staging/production Compose files, CI quality and image build jobs, changelog and releases from commit types |
 | Quality | Ruff, Ty, pytest lanes, branch coverage report command, GitNexus guidance for code changes |
 
 The current readiness check reports `ok` because this baseline has no mandatory external dependency. Adding a database or provider requires a corresponding readiness policy; the template does not supply that integration.

@@ -22,6 +22,8 @@ CI checks every commit message in the pull request, not its title, because pull 
 
 The full rules are in the [Git conventions](.agents/git-conventions.md), [Python and FastAPI conventions](.agents/python-fastapi-conventions.md) and [testing guidelines](.agents/testing-guidelines.md). Coding agents start with [AGENTS.md](AGENTS.md).
 
+Commit types decide the next version and the changelog: `feat` and `fix` appear in [CHANGELOG.md](CHANGELOG.md), and `!` after the type marks a breaking change. Maintainers release as described in the [Git conventions](.agents/git-conventions.md#release).
+
 ## Report a problem
 
 Use the issue forms for bugs and feature requests. Report vulnerabilities as described in [SECURITY.md](SECURITY.md), never in a public issue.
