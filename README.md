@@ -6,10 +6,10 @@ A small, typed HTTP foundation for teams building model-backed APIs, agents, and
 ## Create a project
 
 ```bash
-uvx copier copy --trust gh:vanlinhtruongdang/ai-engineering-fast-api-template my-project
+uvx copier copy --trust --vcs-ref main gh:vanlinhtruongdang/ai-engineering-fast-api-template my-project
 ```
 
-[Copier](https://copier.readthedocs.io/) asks for the project name, a description, the author and the GitHub owner, and writes them into the new project, which starts at version `0.0.0` with an empty changelog. `--trust` allows it to run [`scripts/copier_setup.py`](scripts/copier_setup.py) and `uv lock`. Then follow the [repository setup guide](docs/repository-setup.md).
+[Copier](https://copier.readthedocs.io/) asks for the project name, the package name, a description, the author and the GitHub owner, and writes them into the new project, which starts at version `0.0.0` with an empty changelog. `--vcs-ref main` is required: Copier otherwise takes the latest release, and `v0.1.0` has no Copier support. `--trust` allows it to run [`scripts/copier_setup.py`](scripts/copier_setup.py) and `uv lock`. Then follow the [repository setup guide](docs/repository-setup.md).
 
 The rest of this page describes the template and stays in the new project.
 <!-- template-only:end -->

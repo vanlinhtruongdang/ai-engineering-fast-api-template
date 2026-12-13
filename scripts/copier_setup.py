@@ -7,10 +7,12 @@ from pathlib import Path
 
 
 def main(template: Path, name: str, slug: str, description: str, author: str, owner: str) -> None:
-    # Only files that come from the template: the target folder can also hold the user's own files.
     for source in template.rglob("*"):
         path = source.relative_to(template)
         if path.parts[0] == ".git" or path.name == "LICENSE" or not path.is_file():
+            continue
+        # A file that differs was there before, and the user chose to keep it.
+        if path.read_bytes() != source.read_bytes():
             continue
         try:
             original = path.read_text(encoding="utf-8")
@@ -26,8 +28,8 @@ def main(template: Path, name: str, slug: str, description: str, author: str, ow
                 text = f"# {name}\n\n{description}\n{text[text.index('\n## ') :]}"
             case "pyproject.toml":
                 text = replace(text, r"^version = .*", 'version = "0.0.0"')
-                text = replace(text, r"^description = .*", f"description = {json.dumps(description)}")
-                text = replace(text, r"^authors = .*", f"authors = [{{ name = {json.dumps(author)} }}]")
+                text = replace(text, r"^description = .*", f"description = {toml_string(description)}")
+                text = replace(text, r"^authors = .*", f"authors = [{{ name = {toml_string(author)} }}]")
             case "uv.lock":
                 text = replace(text, r'(?<=^name = "fastapi-template"\n)version = .*', 'version = "0.0.0"')
             case "app/core/config.py":
@@ -40,6 +42,11 @@ def main(template: Path, name: str, slug: str, description: str, author: str, ow
         text = re.sub(r"fastapi-template(?!s)", slug, text)
         if text != original:
             path.write_text(text, encoding="utf-8")
+
+
+def toml_string(value: str) -> str:
+    # TOML does not accept the surrogate pairs that JSON writes for characters such as emoji.
+    return json.dumps(value, ensure_ascii=False)
 
 
 def replace(text: str, pattern: str, value: str) -> str:

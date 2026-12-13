@@ -51,7 +51,7 @@ The [`LICENSE`](../LICENSE) keeps the MIT notice of the template, which must sta
 Commit your work, then run this in the project:
 
 ```bash
-uvx copier update --trust
+uvx copier update --trust --vcs-ref main
 ```
 
-Copier applies the changes between the template release in `.copier-answers.yml` and the latest one, and keeps your own changes. Where both changed the same lines, it leaves conflict markers to resolve. Review the result on a branch, run `scripts/verify.sh`, and open a pull request into `dev`.
+Copier applies the changes between the template commit in `.copier-answers.yml` and the current `main` of the template, and keeps your own changes. Where both changed the same lines, it leaves conflict markers to resolve. Review the result on a branch, run `scripts/verify.sh`, and open a pull request into `dev`.

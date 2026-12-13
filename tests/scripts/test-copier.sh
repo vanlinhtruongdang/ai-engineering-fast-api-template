@@ -11,8 +11,15 @@ export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 # Copier would include uncommitted files, such as the reports of earlier CI steps.
 git clone --quiet "$ROOT_DIR" "$TEST_DIR/template"
 uvx copier@9.19.1 copy --trust --defaults --quiet --vcs-ref HEAD \
-  --data project_name="Demo Service" --data description='Answers "why" questions.' --data github_owner=octocat \
+  --data project_name="Demo Service" --data description='Answers "why" questions 📄.' --data github_owner=octocat \
   "$TEST_DIR/template" "$TEST_DIR/project"
+
+# A file that the user keeps must survive.
+mkdir "$TEST_DIR/existing"
+echo "mine" > "$TEST_DIR/existing/CHANGELOG.md"
+uvx copier@9.19.1 copy --trust --defaults --quiet --vcs-ref HEAD --skip CHANGELOG.md \
+  --data project_name="Demo Service" --data github_owner=octocat "$TEST_DIR/template" "$TEST_DIR/existing"
+[[ "$(< "$TEST_DIR/existing/CHANGELOG.md")" == "mine" ]]
 
 cd "$TEST_DIR/project"
 if grep -rniE 'fastapi.template|template-only|vanlinhtruongdang' . \
@@ -20,7 +27,7 @@ if grep -rniE 'fastapi.template|template-only|vanlinhtruongdang' . \
   echo "The generated project still names the template." >&2
   exit 1
 fi
-[[ "$(head -n 3 README.md)" == $'# Demo Service\n\nAnswers "why" questions.' ]]
+[[ "$(head -n 3 README.md)" == $'# Demo Service\n\nAnswers "why" questions 📄.' ]]
 [[ ! -s CHANGELOG.md ]]
 [[ ! -e copier.yml ]]
 
