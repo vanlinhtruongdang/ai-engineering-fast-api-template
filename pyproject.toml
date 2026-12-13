@@ -119,7 +119,7 @@ error-on-warning = true
 [tool.commitizen]
 # Reads and writes the version in pyproject.toml and uv.lock.
 version_provider = "uv"
-version_files = ['app/core/config.py:default="\d']
+version_files = ['app/core/config.py:default="\d+\.\d+\.\d+"']
 tag_format = "v$version"
 update_changelog_on_bump = true
 # Breaking changes raise the minor version until the project chooses to release 1.0.0.

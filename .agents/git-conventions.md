@@ -12,7 +12,7 @@ Git history should let another contributor review one concern at a time. Reposit
 
 ## Release
 
-1. On a `chore/release` branch from `dev`, run `uv run cz bump --version-files-only`. It derives the next version from the commit types since the last tag, and updates `pyproject.toml`, `uv.lock`, the default in `app/core/config.py` and `CHANGELOG.md`.
+1. On a `chore/release` branch from `dev`, run `git fetch origin --tags`, because release tags point to commits on `main`, then `uv run cz bump --version-files-only`. It derives the next version from the commit types since the last tag, and updates `pyproject.toml`, `uv.lock`, the default in `app/core/config.py` and `CHANGELOG.md`.
 2. Review `CHANGELOG.md`, commit as `chore(release): v<version>`, and merge the pull request into `dev`.
 3. Promote `dev` to `main`. The [release workflow](../.github/workflows/release.yml) then creates the tag and the GitHub Release from the newest `CHANGELOG.md` section. A promotion without a new section releases nothing.
 
