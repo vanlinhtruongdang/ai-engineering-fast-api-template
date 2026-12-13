@@ -10,6 +10,14 @@ Git history should let another contributor review one concern at a time. Reposit
 - Dependabot security updates, if enabled, still target the default `main` branch because GitHub does not route them with `target-branch`.
 - Remote branch protection is configured separately, as described in the [repository setup guide](../docs/repository-setup.md); the CI workflow does not prove it exists.
 
+## Release
+
+1. On a `chore/release` branch from `dev`, run `git fetch origin --tags`, because release tags point to commits on `main`, then `uv run cz bump --version-files-only`. It derives the next version from the commit types since the last tag, and updates `pyproject.toml`, `uv.lock`, the default in `app/core/config.py` and `CHANGELOG.md`.
+2. Review `CHANGELOG.md`, commit as `chore(release): v<version>`, and merge the pull request into `dev`.
+3. Promote `dev` to `main`. The [release workflow](../.github/workflows/release.yml) then creates the tag and the GitHub Release from the newest `CHANGELOG.md` section. A promotion without a new section releases nothing.
+
+Never create a version tag by hand or locally: the next bump counts commits from the newest tag.
+
 ## Branches and commits
 
 - Use a short purpose-based branch name such as `feat/<topic>`, `fix/<topic>`, `refactor/<topic>`, `docs/<topic>`, or `chore/<topic>` when a branch is requested or needed to isolate a change. When the work has a tracker ticket, put its key before the topic, for example `docs/<KEY>-170-define-retrieval`. Honor an explicitly requested base branch; inspect ancestry and the worktree before switching.
