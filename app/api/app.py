@@ -7,6 +7,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from scalar_fastapi import get_scalar_api_reference
 
 from app.api.dependencies import get_api_settings
+from app.api.errors import ERROR_RESPONSES, add_error_handling
 from app.api.v1 import api_router
 from app.core.config import get_mcp_settings
 from app.core.logging import configure_logging
@@ -50,6 +51,7 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=settings.openapi_url if settings.docs_enabled else None,
         lifespan=lifespan,
+        responses=ERROR_RESPONSES,
         openapi_tags=[
             {"name": "health", "description": "Public health-check endpoints."},
             {"name": "system", "description": "Application metadata and system endpoints."},
@@ -57,6 +59,7 @@ def create_app() -> FastAPI:
     )
     app.state.request_id_header = settings.request_id_header
     app.state.mcp_server = None
+    add_error_handling(app)
 
     app.add_middleware(
         CORSMiddleware,

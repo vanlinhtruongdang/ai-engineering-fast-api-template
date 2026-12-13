@@ -16,6 +16,7 @@ app/
   main.py                 Application entry point
   api/
     app.py                Application factory and middleware
+    errors.py             Shared error responses
     dependencies.py       Shared HTTP dependencies
     v1/                   Versioned router and endpoint modules
   core/                   Settings, logging, request context, infrastructure helpers
@@ -30,7 +31,26 @@ tests/
 
 ## Request flow
 
-The application factory loads settings, configures middleware, and mounts the versioned router. An endpoint handles HTTP input and delegates reusable behavior to a service. The current health service returns a `HealthResponse`; projects adding error paths must define their status codes and response contracts at the API boundary.
+The application factory loads settings, configures middleware, and mounts the versioned router. An endpoint handles HTTP input and delegates reusable behavior to a service. The current health service returns a `HealthResponse`.
+
+## Error responses
+
+Every failed API request returns `application/problem+json` as defined by [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), the successor of RFC 7807:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Document 42 does not exist.",
+  "request_id": "0f0c5a2e-6f0e-4a53-9a43-6d5c9d2f7c11"
+}
+```
+
+- Raise `HTTPException(status_code, detail=...)` in an endpoint. Text goes into `detail`; a list or an object goes into `errors`.
+- A request that fails validation returns 422 and lists `type`, `loc` and `msg` for each invalid field in `errors`. The rejected values are left out because they can hold credentials or personal data.
+- Any other exception returns 500 with a fixed message. The log holds the traceback under the same `request_id`. The exception does not reach the server, so a test client sees the 500 response instead of the exception.
+- Responses from the MCP endpoint keep the format of its protocol, including the 401 of the bearer check. Only an unhandled exception there returns the 500 above.
 
 ## MCP boundary
 
