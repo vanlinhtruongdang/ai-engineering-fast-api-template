@@ -125,7 +125,7 @@ The [working checklist](workflow-checklist.md) records the checks before build a
 
 ## Pull request review loop
 
-Every pull request, at any level, goes through this loop before it is handed to the user. The user has approved it as a standing rule, so the lead does not ask again before rounds 1–3, before pushing fixes to the branch under review, or before posting the round comments. The first push, opening the pull request and merging still need the user's authorization.
+Every pull request, at any level, goes through this loop before it is handed to the user. That includes Dependabot pull requests. The only exemption is the promotion from `dev` to `main`, because its changes were reviewed on their way into `dev`. The user has approved it as a standing rule, so the lead does not ask again before rounds 1–3, before pushing fixes to the branch under review, or before posting the round comments. The first push, opening the pull request and merging still need the user's authorization.
 
 1. Open the authorized pull request and confirm that its required checks pass. Start the two reviewers from the table above in parallel, with separate briefs and the same base and candidate commit.
 2. Verify each finding against the source or with a reproducible check, then decide: **fix**, **reject** with the reason, or **defer** with the impact, owner and target date. A P0 or P1 finding cannot be deferred.
