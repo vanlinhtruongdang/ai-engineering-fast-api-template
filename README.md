@@ -2,6 +2,18 @@
 
 A small, typed HTTP foundation for teams building model-backed APIs, agents, and data workflows. The template provides application setup, configuration, logging, health endpoints, local tests, quality checks, and container packaging. It leaves model providers, storage, queues, and orchestration to the first use case that needs them.
 
+<!-- template-only:start -->
+## Create a project
+
+```bash
+uvx copier copy --trust gh:vanlinhtruongdang/ai-engineering-fast-api-template my-project
+```
+
+[Copier](https://copier.readthedocs.io/) asks for the project name, the package name, a description, the author and the GitHub owner, and writes them into the new project, which starts at version `0.0.0` with an empty changelog. Copier takes the latest release, starting with `v0.2.0`. `--trust` allows it to run [`scripts/copier_setup.py`](scripts/copier_setup.py) and `uv lock`. Then follow the [repository setup guide](docs/repository-setup.md).
+
+The rest of this page describes the template and stays in the new project.
+<!-- template-only:end -->
+
 ## Start locally
 
 Use Python 3.12 and `uv` to create the locked development environment. The repository already includes a development environment file; review `.env.dev` before starting and keep real credentials out of tracked files.
@@ -19,7 +31,7 @@ scripts/verify.sh
 
 `scripts/verify.sh` runs Ruff formatting and lint checks, Ty type checking, and the default local test lane with a coverage threshold. CI runs the same gate after `uv sync --locked --all-groups`, checks commit messages, file hooks and secrets, checks local Markdown links, repeats the tests on Python 3.13, and checks that the built container answers `/health`. A separate weekly workflow scans the locked dependencies and the image for known vulnerabilities.
 
-To contribute, install the Git hooks as described in [CONTRIBUTING.md](CONTRIBUTING.md). For a new project created from this template, follow the [repository setup guide](docs/repository-setup.md).
+To contribute, install the Git hooks as described in [CONTRIBUTING.md](CONTRIBUTING.md). To publish a new project and protect its branches, follow the [repository setup guide](docs/repository-setup.md).
 
 ## What is included
 
@@ -77,7 +89,7 @@ scripts/        verification, test, coverage, and GitNexus commands
 .agents/        coding, testing, writing, and diagram rules
 ```
 
-The request path is `app/main.py` → `app/api/app.py` → versioned endpoint → service → response schema. Start a new API capability by defining its input/output contract, adding the endpoint and reusable service behavior, and checking the public response. For AI features, define provider permissions, validation, failure behavior, and audit evidence before adding code to `app/agents/` or `app/pipelines/`. The [architecture guide](docs/fastapi-template-architecture.md) explains the existing boundaries.
+The request path is `app/main.py` → `app/api/app.py` → versioned endpoint → service → response schema. Start a new API capability by defining its input/output contract, adding the endpoint and reusable service behavior, and checking the public response. For AI features, define provider permissions, validation, failure behavior, and audit evidence before adding code to `app/agents/` or `app/pipelines/`. The [architecture guide](docs/architecture.md) explains the existing boundaries.
 
 ## Start with MCP
 
