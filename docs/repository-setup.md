@@ -25,7 +25,7 @@ Under **Settings > Advanced Security**, enable:
 - private vulnerability reporting, which [SECURITY.md](../SECURITY.md) tells reporters to use;
 - secret scanning and push protection, where your plan includes them. The gitleaks checks in the hooks and CI still run without them.
 
-Dependabot reads [`dependabot.yml`](../.github/dependabot.yml) from the default branch, so changes to it take effect only after promotion to `main`.
+Dependabot reads [`dependabot.yml`](../.github/dependabot.yml) from the default branch, so changes to it take effect only after promotion to `main`. If you also enable Dependabot security updates, their pull requests target `main` and fail the `dev`-only check. Apply the same update on a branch from `dev` and promote it as usual; Dependabot closes its pull request once `main` contains the fix.
 
 ## Files to change
 
@@ -33,5 +33,5 @@ Dependabot reads [`dependabot.yml`](../.github/dependabot.yml) from the default 
 | --- | --- |
 | [`LICENSE`](../LICENSE) | Keep the MIT notice for template code. Choose the license for your own code. |
 | [`.github/CODEOWNERS`](../.github/CODEOWNERS) | Replace the owner |
-| [`pyproject.toml`](../pyproject.toml) | Name, description, authors and license |
+| [`pyproject.toml`](../pyproject.toml) | Name, description, authors and license, then run `uv lock` and commit `uv.lock`; CI rejects a stale lockfile |
 | [`.gitnexusrc`](../.gitnexusrc) | Index alias; see the [GitNexus guidelines](../.agents/gitnexus-guidelines.md) |

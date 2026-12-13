@@ -14,7 +14,7 @@ The second command installs both the `pre-commit` and `commit-msg` hooks. They c
 ## Make a change
 
 1. Branch from the current `dev`, for example `feat/<topic>` or `fix/<topic>`.
-2. Use [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <summary>`.
+2. Use [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <summary>`. Name the affected area as the scope; the check also accepts a message without one.
 3. Run `scripts/verify.sh`. It checks formatting, lint and types, then runs the default tests and fails below the coverage threshold in `pyproject.toml`.
 4. Open a pull request into `dev`. Only `dev` can be merged into `main`.
 

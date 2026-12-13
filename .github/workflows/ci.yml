@@ -4,6 +4,8 @@ on:
   push:
     branches: [main, dev]
   pull_request:
+    # "edited" reruns the checks when the base branch changes.
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
