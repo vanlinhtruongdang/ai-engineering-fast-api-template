@@ -19,7 +19,7 @@ async def attach_request_id(
     if re.fullmatch(r"[\x21-\x7e]{1,128}", request_id) is None:
         request_id = str(uuid4())
     request.state.request_id = request_id
-    # Not reset: each request runs in its own context, and uvicorn writes the access line after this returns.
+    # Not reset: every request sets its own ID, and uvicorn logs access and unhandled exceptions after this returns.
     request_id_context.set(request_id)
     response = await call_next(request)
     response.headers[header_name] = request_id

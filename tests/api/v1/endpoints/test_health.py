@@ -44,6 +44,21 @@ async def test_request_id_is_echoed() -> None:
     assert response.headers["X-Request-ID"] == "test-request"
 
 
+async def test_request_id_covers_cors_preflight() -> None:
+    response = await request(
+        "OPTIONS",
+        "/api/v1/health",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "GET",
+            "X-Request-ID": "preflight",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["X-Request-ID"] == "preflight"
+
+
 @pytest.mark.parametrize("value", ["", "two words", "\x1b[31mred", "x" * 129])
 async def test_unsafe_request_id_is_replaced(value: str) -> None:
     response = await request("GET", "/api/v1/health", headers={"X-Request-ID": value})
