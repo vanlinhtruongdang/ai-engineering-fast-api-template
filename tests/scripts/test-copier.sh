@@ -8,9 +8,11 @@ trap 'rm -rf -- "$TEST_DIR"' EXIT
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
+# Copier would include uncommitted files, such as the reports of earlier CI steps.
+git clone --quiet "$ROOT_DIR" "$TEST_DIR/template"
 uvx copier@9.19.1 copy --trust --defaults --quiet --vcs-ref HEAD \
   --data project_name="Demo Service" --data description='Answers "why" questions.' --data github_owner=octocat \
-  "$ROOT_DIR" "$TEST_DIR/project"
+  "$TEST_DIR/template" "$TEST_DIR/project"
 
 cd "$TEST_DIR/project"
 if grep -rniE 'fastapi.template|template-only|vanlinhtruongdang' . \
