@@ -230,3 +230,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Demo clip recorder: dependencies, scenario scripts and clips (attached to the pull request, not committed)
+/scripts/demo/node_modules/
+/scripts/demo/out/

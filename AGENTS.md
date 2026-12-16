@@ -22,6 +22,7 @@ A subagent working from an orchestration brief skips steps 1 and 3. It reads onl
 | Agents, prompts, tools, AI workflows | [Agent design principles](.agents/agent-design-principles.md) |
 | MCP tools, resources, prompts, transports, auth, clients | [MCP guidelines](.agents/mcp-guidelines.md), [Python and FastAPI conventions](.agents/python-fastapi-conventions.md), [Testing guidelines](.agents/testing-guidelines.md) |
 | Documentation, reviews, natural-language deliverables | [Evidence-led writing harness](.agents/ai-writing-harness.md) |
+| Demo clips for a pull request (browser recordings) | [Demo clips](.agents/demo-clips.md) |
 | Diagrams and Draw.io assets | [Diagram guidelines](.agents/diagram-guidelines.md) |
 | Branches, staging, commits, or other Git operations | [Git conventions](.agents/git-conventions.md) |
 

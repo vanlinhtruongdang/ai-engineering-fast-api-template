@@ -28,6 +28,7 @@ Read [the architecture guide](../docs/architecture.md) for the application bound
 | [Working checklist](workflow-checklist.md) | Task sequence and verification handoff |
 | [Agent orchestration](agent-orchestration.md) | Triage levels, confirmed teams, model and effort for Claude Code, Codex, Antigravity and GitHub Copilot, pull request review loop |
 | [Evidence-led writing](ai-writing-harness.md) | Claims, structure, citations, and review of authored text |
+| [Demo clips](demo-clips.md) | Recording pull request demo clips: recorder, narration kit, title card, captions, boxes, pacing, checks |
 | [Diagrams](diagram-guidelines.md) | Visual design, orthogonal routing, Draw.io source, reading guide, screenshots, references |
 
 Native role definitions for `scout`, `builder` and `reviewer` live in `.claude/agents/` (Claude Code), `.codex/agents/` (Codex), `.agents/agents/` (Antigravity) and `.github/agents/` (GitHub Copilot). Copilot profiles inherit repository instructions through `include-custom-instructions: true`; Copilot also uses `AGENTS.md`, `.github/copilot-instructions.md` and the shared skills in `.agents/skills/`.
