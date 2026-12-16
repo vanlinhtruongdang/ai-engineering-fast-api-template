@@ -74,6 +74,7 @@ export async function record(page, { quality = 92 } = {}) {
         '-vf', `fps=${fps},format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf),
         '-tune', 'animation', '-movflags', '+faststart', out], { stdio: 'inherit' });
       rmSync(dir, { recursive: true, force: true });
+      if (r.error) throw r.error;
       if (r.status !== 0) throw new Error(`ffmpeg failed (${r.status})`);
       return { frames: frames.length, seconds: +seconds.toFixed(1),
         squeezed: squeezes.map(({ a, b, max }) => `${(b - a).toFixed(1)}s → ${Math.min(max, b - a).toFixed(1)}s`) };
