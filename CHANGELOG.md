@@ -1,3 +1,15 @@
+## v0.3.0 (2026-12-16)
+
+### Pull request demos
+
+- Record browser interactions with captions, highlighted controls and shorter waits. The optional recorder runs locally and produces an MP4 that reviewers can play in a GitHub pull request.
+- Show the underlying error if FFmpeg cannot start.
+
+### Dependencies
+
+- Update FastAPI to 0.165.2, Uvicorn to 0.56.0, pydantic-settings to 2.16.4 and colorlog to 6.12.0.
+- Update pytest to 9.2.0 and Ruff to 0.17.6. Use uv 0.13.15 in the Docker build and require uv_build 0.13.13 or later within the 0.x series.
+
 ## v0.2.0 (2026-12-14)
 
 ### Feat
