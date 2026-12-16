@@ -34,5 +34,6 @@ Steps 1 and 2 do not apply to the promotion from `dev` to `main`, which the [pul
 
 1. Run the [pull request review loop](agent-orchestration.md#pull-request-review-loop), up to three rounds with one pull request comment per round. Give the two independent reviewers, on two providers other than the lead, the same base, candidate commit, acceptance cases and test results, with one reviewing the contract and one reviewing runtime behavior or its verification cases.
 2. Confirm both reviews are in, P0/P1 closure is verified on the merge candidate, and affected risk paths were rechecked after fixes. List unfixed P2 notes in the round comment; they do not block the merge. See [L3 planning and review](agent-orchestration.md#l3-planning-and-review).
+3. For user-visible behavior, record the [demo clips](demo-clips.md) on the merge candidate and attach them to the pull request.
 
 For container changes, preserve non-root runtime, avoid baking secrets into images, and review the affected development, staging, and production Compose files. Add an environment-specific value only when the runtime contract needs it.

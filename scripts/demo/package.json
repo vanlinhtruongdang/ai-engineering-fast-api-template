@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Recorder and narration kit for pull request demo clips, see .agents/demo-clips.md",
+  "dependencies": {
+    "playwright": "1.66.0"
+  }
+}

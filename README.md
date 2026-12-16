@@ -58,6 +58,7 @@ The current readiness check reports `ok` because this baseline has no mandatory 
 | pytest, HTTPX, pytest-cov | Local tests and coverage, installed with the dev group | Test and coverage commands |
 | GitNexus CLI | Dependency/impact index; repository alias `fastapi_template` | Agents and contributors changing existing code or making commits under [repository rules](AGENTS.md) |
 | Node.js | Runs GitNexus CLI and the local `.gitnexus/run.cjs` status helper; GitNexus 1.6.12 requires `^22.18.0` or `>=24.11.0` | GitNexus commands, even when installed through Bun |
+| Node.js, Playwright, Google Chrome and FFmpeg | Record [pull request demo clips](.agents/demo-clips.md). Install Chrome and FFmpeg locally, then run `npm ci --prefix scripts/demo` to install Playwright. | Optional local recording only. The API and CI run without the recorder. |
 | Docker with Compose | Container build and environment-specific local deployment | Container workflows |
 | Draw.io (diagrams.net) | Edits `.drawio` sources and exports diagram screenshots | Creating or updating project diagrams; Desktop CLI is needed for command-line PNG export |
 | Bun | Runs `bunx` for agent skill installation; can also manage JS/TS tooling | Running `scripts/install-skills.sh`, or optional JS/TS work |
