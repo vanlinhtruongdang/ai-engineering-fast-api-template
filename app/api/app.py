@@ -46,7 +46,6 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        description="FastAPI template scaffold for backend APIs.",
         docs_url="/docs" if settings.docs_enabled else None,
         redoc_url=None,
         openapi_url=settings.openapi_url if settings.docs_enabled else None,

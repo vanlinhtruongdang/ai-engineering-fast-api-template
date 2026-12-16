@@ -11,7 +11,7 @@ This directory is the repository's coding and writing harness. It gives an agent
 - `app/agents/`, `app/pipelines/`, `app/db/`, `app/models/`, `app/repositories/`, `app/common/`, and `app/utils/` are empty extension packages. Their names do not promise a database, agent runtime, model provider, or workflow engine.
 - `pyproject.toml`, `scripts/verify.sh`, `scripts/test-suite.sh`, and `.github/workflows/ci.yml` define the actual quality gates. `uv.lock` pins the current Python dependency resolution.
 
-Read [the architecture guide](../docs/fastapi-template-architecture.md) for the application boundary. Confirm behavior in source and tests before describing it as a guarantee.
+Read [the architecture guide](../docs/architecture.md) for the application boundary. Confirm behavior in source and tests before describing it as a guarantee.
 
 ## Guide map
 
@@ -28,6 +28,7 @@ Read [the architecture guide](../docs/fastapi-template-architecture.md) for the 
 | [Working checklist](workflow-checklist.md) | Task sequence and verification handoff |
 | [Agent orchestration](agent-orchestration.md) | Triage levels, confirmed teams, model and effort for Claude Code, Codex, Antigravity and GitHub Copilot, pull request review loop |
 | [Evidence-led writing](ai-writing-harness.md) | Claims, structure, citations, and review of authored text |
+| [Demo clips](demo-clips.md) | Recording pull request demo clips: recorder, narration kit, title card, captions, boxes, pacing, checks |
 | [Diagrams](diagram-guidelines.md) | Visual design, orthogonal routing, Draw.io source, reading guide, screenshots, references |
 
 Native role definitions for `scout`, `builder` and `reviewer` live in `.claude/agents/` (Claude Code), `.codex/agents/` (Codex), `.agents/agents/` (Antigravity) and `.github/agents/` (GitHub Copilot). Copilot profiles inherit repository instructions through `include-custom-instructions: true`; Copilot also uses `AGENTS.md`, `.github/copilot-instructions.md` and the shared skills in `.agents/skills/`.
