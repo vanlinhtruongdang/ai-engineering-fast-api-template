@@ -1,5 +1,5 @@
 [build-system]
-requires = ["uv_build>=0.13.13,<1.0"]
+requires = ["uv_build>=0.13.14,<1.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
@@ -17,11 +17,11 @@ requires-python = ">=3.12,<3.14"
 authors = [{ name = "FastAPI Template Maintainers" }]
 dependencies = [
     "colorlog>=6.12.0,<7.0",
-    "fastapi>=0.165.2,<1.0",
+    "fastapi>=0.167.0,<1.0",
     "mcp>=2.3.0,<3.0",
     "pydantic>=2.14.4,<3.0",
     "pydantic-settings>=2.16.4,<3.0",
-    "scalar-fastapi>=1.13.2,<2.0",
+    "scalar-fastapi>=1.14.0,<2.0",
     "uvicorn[standard]>=0.56.0,<1.0",
 ]
 
@@ -34,7 +34,7 @@ dev = [
     "pytest-asyncio>=1.5.0,<2.0",
     "pytest-cov>=7.0,<8.0",
     "pytest-timeout>=2.4,<3.0",
-    "ruff>=0.17.6,<1.0",
+    "ruff>=0.17.7,<1.0",
     "ty",
 ]
 
