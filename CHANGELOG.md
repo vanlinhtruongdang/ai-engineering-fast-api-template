@@ -1,3 +1,17 @@
+## v0.4.0 (2026-12-22)
+
+### Breaking changes
+
+- Move the template to Python 3.14 (`>=3.14,<3.15`) and Debian 13. Generated projects need Python 3.14.
+
+### Fix
+
+- **docker**: remove pip from the runtime image
+
+### Dependencies
+
+- Require FastAPI 0.167.0, scalar-fastapi 1.14.0 and Ruff 0.17.7 or later. Use uv 0.14.0 in the Docker build.
+
 ## v0.3.0 (2026-12-16)
 
 ### Pull request demos
