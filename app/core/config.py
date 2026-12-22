@@ -35,7 +35,7 @@ class APISettings(BaseSettings):
         validation_alias="APP_NAME",
     )
     app_version: str = Field(
-        default="0.3.0",
+        default="0.4.0",
         description="Semantic version string of the API application.",
         validation_alias="APP_VERSION",
     )
