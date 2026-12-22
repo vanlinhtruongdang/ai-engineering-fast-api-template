@@ -64,7 +64,7 @@ async def main() -> int:
             Client(streamable_http_client(args.url, http_client=http), read_timeout_seconds=10) as client,
         ):
             return await show_capabilities(client)
-    except* (httpx2.HTTPError, OSError, TimeoutError):
+    except* httpx2.HTTPError, OSError, TimeoutError:
         print("MCP transport failed; check endpoint, credentials, Host/Origin and process startup.", file=sys.stderr)
     except* MCPError:
         print("MCP request rejected; check capability names, HTTP auth/Host/Origin and server logs.", file=sys.stderr)

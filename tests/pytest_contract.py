@@ -15,7 +15,7 @@ def inferred_taxonomy_marker(path: PurePath) -> str:
     parts = path.parts
     try:
         test_area = parts[parts.index("tests") + 1]
-    except (ValueError, IndexError):
+    except ValueError, IndexError:
         return "unit"
 
     if test_area == "integration":

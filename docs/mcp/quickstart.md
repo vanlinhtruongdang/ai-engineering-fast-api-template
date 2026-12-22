@@ -1,6 +1,6 @@
 # Connect to the MCP server
 
-Run these commands from the repository root with Python 3.12 and `uv` installed.
+Run these commands from the repository root with Python 3.14 and `uv` installed.
 This tutorial ends with a discovered tool, a structured health result and the
 application metadata resource. REST works immediately after a fresh clone;
 MCP HTTP requires explicit configuration.
