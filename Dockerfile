@@ -29,6 +29,9 @@ RUN apt-get update \
     && apt-get upgrade --yes \
     && rm -rf /var/lib/apt/lists/*
 
+# The runtime never installs packages, and image scans report the libraries bundled with pip.
+RUN pip uninstall --yes --root-user-action=ignore pip
+
 RUN groupadd --gid 10001 appgroup \
     && useradd --uid 10001 --gid appgroup --create-home --shell /usr/sbin/nologin appuser
 
