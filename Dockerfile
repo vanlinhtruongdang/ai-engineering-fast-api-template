@@ -1,7 +1,7 @@
 # A named stage, not COPY --from=<image>: Dependabot only updates images in FROM lines.
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
-FROM python:3.12-slim-bookworm AS base
+FROM python:3.14-slim-trixie AS base
 
 LABEL org.opencontainers.image.title="FastAPI Template"
 
@@ -28,6 +28,9 @@ FROM base AS runtime
 RUN apt-get update \
     && apt-get upgrade --yes \
     && rm -rf /var/lib/apt/lists/*
+
+# The runtime never installs packages, and image scans report the libraries bundled with pip.
+RUN pip uninstall --yes --root-user-action=ignore pip
 
 RUN groupadd --gid 10001 appgroup \
     && useradd --uid 10001 --gid appgroup --create-home --shell /usr/sbin/nologin appuser
