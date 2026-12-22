@@ -8,12 +8,12 @@ module-root = "."
 
 [project]
 name = "fastapi-template"
-version = "0.3.0"
+version = "0.4.0"
 description = "FastAPI template scaffold for backend APIs."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.12,<3.14"
+requires-python = ">=3.14,<3.15"
 authors = [{ name = "FastAPI Template Maintainers" }]
 dependencies = [
     "colorlog>=6.12.0,<7.0",
@@ -40,7 +40,7 @@ dev = [
 
 [tool.ruff]
 line-length = 120
-target-version = "py312"
+target-version = "py314"
 src = ["app", "tests"]
 exclude = []
 
@@ -94,7 +94,7 @@ indent-style = "space"
 skip-magic-trailing-comma = false
 
 [tool.ty.environment]
-python-version = "3.12"
+python-version = "3.14"
 
 [tool.ty.src]
 include = ["app/**/*.py", "tests/**/*.py", "examples/**/*.py"]

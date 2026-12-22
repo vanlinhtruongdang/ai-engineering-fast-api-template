@@ -55,11 +55,6 @@ jobs:
           # .agents/skills is installed per machine and ignored by Git.
           args: --offline --include-fragments --hidden --no-progress --exclude '/\.agents/skills/' --exclude-path .venv .
       - run: scripts/verify.sh
-      - name: Test on Python 3.13
-        env:
-          UV_PYTHON: "3.13"
-          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/venv-3.13
-        run: scripts/test-suite.sh default
       # template-only:start
       - name: Generate a project and run its checks
         run: tests/scripts/test-copier.sh

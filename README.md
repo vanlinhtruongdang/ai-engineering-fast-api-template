@@ -16,7 +16,7 @@ The rest of this page describes the template and stays in the new project.
 
 ## Start locally
 
-Use Python 3.12 and `uv` to create the locked development environment. The repository already includes a development environment file; review `.env.dev` before starting and keep real credentials out of tracked files.
+Use Python 3.14 and `uv` to create the locked development environment. The repository already includes a development environment file; review `.env.dev` before starting and keep real credentials out of tracked files.
 
 ```bash
 uv sync --locked
@@ -29,7 +29,7 @@ The default server listens on `http://localhost:1114`. Open `/docs` or `/scalar`
 scripts/verify.sh
 ```
 
-`scripts/verify.sh` runs Ruff formatting and lint checks, Ty type checking, and the default local test lane with a coverage threshold. CI runs the same gate after `uv sync --locked --all-groups`, checks commit messages, file hooks and secrets, checks local Markdown links, repeats the tests on Python 3.13, and checks that the built container answers `/health`. A separate weekly workflow scans the locked dependencies and the image for known vulnerabilities.
+`scripts/verify.sh` runs Ruff formatting and lint checks, Ty type checking, and the default local test lane with a coverage threshold. CI runs the same gate after `uv sync --locked --all-groups`, checks commit messages, file hooks and secrets, checks local Markdown links, and checks that the built container answers `/health`. A separate weekly workflow scans the locked dependencies and the image for known vulnerabilities.
 
 To contribute, install the Git hooks as described in [CONTRIBUTING.md](CONTRIBUTING.md). To publish a new project and protect its branches, follow the [repository setup guide](docs/repository-setup.md).
 
@@ -51,7 +51,7 @@ The current readiness check reports `ok` because this baseline has no mandatory 
 
 | Tool | Role in this repository | Required for |
 | --- | --- | --- |
-| Python 3.12 and `uv` | Runtime and locked Python environment | Local app and Python checks |
+| Python 3.14 and `uv` | Runtime and locked Python environment | Local app and Python checks |
 | Ruff | Formatter and linter, installed by `uv sync --locked` | Python changes and CI |
 | Ty | Static type checker, installed by `uv sync --locked` | Python changes and CI |
 | pre-commit and commitizen | Git hooks and commit message checks, installed by `uv sync --locked` | Commits and CI |
