@@ -22,7 +22,7 @@ dependencies = [
     "pydantic>=2.14.4,<3.0",
     "pydantic-settings>=2.16.4,<3.0",
     "scalar-fastapi>=1.14.0,<2.0",
-    "uvicorn[standard]>=0.56.0,<1.0",
+    "uvicorn[standard]>=0.58.0,<1.0",
 ]
 
 [dependency-groups]
